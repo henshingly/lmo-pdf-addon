@@ -31,6 +31,10 @@
 require_once(dirname(__FILE__).'/../../init.php');
 require_once(PATH_TO_ADDONDIR."/pdf/ini.php");
 
+if ($file === '') {
+  pdfError((string)($_GET['file'] ?? ''), isset($_GET['file']) ? 404 : 400);
+}
+
 //A4 ist 210mm x 297mm oder 595.28 x 841.89 points
 $Total_Width=595.28;
 $Total_Height=841.89;
@@ -43,6 +47,9 @@ $protectRows=20;
 if ($file <> '') {
   $liga=new liga();
   if ($liga->loadFile(PATH_TO_LMO."/".$dirliga.$file)==true) {
+    if (count($liga->teams) === 0) {  //e.g. knockout leagues: the league library loads no teams
+      pdfError($file, 501, 292);
+    }
     $ligaName=$liga->name;
     $filename=$ligaName." - ".$text[2]." ".$st;
     $pdf=new CezTableImage('a4');
@@ -96,8 +103,12 @@ if ($file <> '') {
     $akt=        isset($liga->options->keyValues['Actual'])?   $liga->options->keyValues['Actual']:1;
     $st=         $st==0?                                       $akt:$st;
     $favTeamNr=  isset($liga->options->keyValues['favTeam'])?  $liga->options->keyValues['favTeam']:0;
-    $table=      $liga->calcTable($st);
-    $keys=       array_keys($table[0]);
+    try {
+      $table=    $liga->calcTable($st);
+    } catch (\Throwable $e) {  //knock-out leagues have no table (the league library fails on an empty one)
+      $table=    array();
+    }
+    $keys=       $table === array()? array() : array_keys($table[0]);
     $pdfTable=   array();
 
     $cols=array(
@@ -151,7 +162,7 @@ if ($file <> '') {
     //Current matchday in array
     $pdfAktuellerSpieltag=array();
     $AKspieltag=$liga->spieltagForNumber($st);
-    if ($liga->options->keyValues['enableGameSort'] == "1") {
+    if (($liga->options->keyValues['enableGameSort'] ?? '0') == "1") {
       //Sorting is active
       $partien = $AKspieltag->getPartien("datum");
     } else {
@@ -162,15 +173,15 @@ if ($file <> '') {
         $pdfPartie=array(
           $text['pdf'][8]  =>  $partie->datumString($leer='__.__.____'),
           $text[549]       =>  $partie->zeitString($leer='__:__'),
-          $text[41]        =>  $partie->heim->name." ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$iconsize_md.'>'."    ",
-          $text['pdf'][6]  =>  '<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$iconsize_md.'>'."       ".$partie->gast->name,  //Between $iconsize_md.'>'." and ".$partie->gast->name. Less or more spaces to set the distance between the icon and the team name.
+          $text[41]        =>  ($partie->heim->name ?? '')." ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$iconsize_md.'>'."    ",
+          $text['pdf'][6]  =>  '<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$iconsize_md.'>'."       ".($partie->gast->name ?? ''),  //Between $iconsize_md.'>'." and ".($partie->gast->name ?? ''). Less or more spaces to set the distance between the icon and the team name.
           $text['pdf'][9]  =>  $partie->hToreString()." : ".$partie->gToreString());
       } else {  //without icon in matchday table
         $pdfPartie=array(
           $text['pdf'][8]  =>  $partie->datumString($leer='__.__.____'),
           $text[549]       =>  $partie->zeitString($leer='__:__'),
-          $text[41]        =>  $partie->heim->name,
-          $text['pdf'][6]  =>  $partie->gast->name,
+          $text[41]        =>  ($partie->heim->name ?? ''),
+          $text['pdf'][6]  =>  ($partie->gast->name ?? ''),
           $text['pdf'][9]  =>  $partie->hToreString()." : ".$partie->gToreString());
       }
       $pdfAktuellerSpieltag[]=$pdfPartie;
@@ -180,7 +191,7 @@ if ($file <> '') {
     $pdfSpieltag=array();
     $pdfPartie=array();
     $spieltag=$liga->spieltagForNumber($st+1);
-    if ($liga->options->keyValues['enableGameSort'] == "1") {
+    if (($liga->options->keyValues['enableGameSort'] ?? '0') == "1") {
       //Sorting is active
       $partien = $spieltag->getPartien("datum");
     } else {
@@ -192,15 +203,15 @@ if ($file <> '') {
           $pdfPartie=array(
             $text['pdf'][8]  =>  $partie->datumString($leer='__.__.____'),
             $text[549]       =>  $partie->zeitString($leer='__:__'),
-            $text[41]        =>  $partie->heim->name." ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$iconsize_md.'>'."    ",
-            $text['pdf'][6]  =>  '<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$iconsize_md.'>'."       ".$partie->gast->name, //Between $iconsize_md.'>'." and ".$partie->gast->name. Less or more spaces to set the distance between the icon and the team name.
+            $text[41]        =>  ($partie->heim->name ?? '')." ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$iconsize_md.'>'."    ",
+            $text['pdf'][6]  =>  '<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$iconsize_md.'>'."       ".($partie->gast->name ?? ''), //Between $iconsize_md.'>'." and ".($partie->gast->name ?? ''). Less or more spaces to set the distance between the icon and the team name.
             $text['pdf'][9]  =>  $partie->hToreString()." : ".$partie->gToreString());
         } else {                   //without icon in next matchday table
           $pdfPartie=array(
             $text['pdf'][8]  =>  $partie->datumString($leer='__.__.____'),
             $text[549]       =>  $partie->zeitString($leer='__:__'),
-            $text[41]        =>  $partie->heim->name,
-            $text['pdf'][6]  =>  $partie->gast->name,
+            $text[41]        =>  ($partie->heim->name ?? ''),
+            $text['pdf'][6]  =>  ($partie->gast->name ?? ''),
             $text['pdf'][9]  =>  $partie->hToreString()." : ".$partie->gToreString());
         }
         $pdfSpieltag[]=$pdfPartie;
@@ -210,9 +221,7 @@ if ($file <> '') {
     }  //End next matchday in array
 
   } else {
-    $error=true;
-    $message= getMessage("<b><u>".$text['pdf'][13].":</u></b> ".$file,true);
-    $ligaName= $message;
+    pdfError($file, 500);
   }
 }
 $pdf->ezSetY($Total_Height-60);
@@ -221,7 +230,7 @@ if (!$error) {
       $pdf->ezTable($pdfAktuellerSpieltag,"",$st.". ".$text[2],$spTagOptionsMD);             //The current or selected match day
       $pdf->ezText('', 8);  //Distance to the next table by empty text line
     }
-    if ($lmo_show_table<>0) {
+    if ($lmo_show_table<>0 && $pdfTable !== array()) {
       $pdf->ezTable($pdfTable,$cols,$text[16]." - ".$st.". ".$text[2],$TableLeagueOptions);  //Show table league
       $pdf->ezText($text[576], 8, array('justification' => 'center'));
       $pdf->ezText('', 8); //Distance to the next table by empty text line
@@ -234,18 +243,4 @@ if (!$error) {
   $pdf->ezStream(['Content-Disposition'=>$filename.'.pdf']);
   $end = microtime(true) - $start;
   error_log("Page Building pdf-tabelle.php: ".round($end, 2)." seconds");
-} else {
-?>
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-          "http://www.w3.org/TR/html4/loose.dtd">
-<html lang="de">
-<head>
-<title><?php echo "PDF Addon ".($ligaName)?></title>
-</head>
-<body>
-<?php echo $message;?>
-</body>
-</html>
-<?php
 }
-?>

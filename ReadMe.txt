@@ -19,6 +19,15 @@ Also alle hier beschriebenen Einstellungen und Codeänderungen beziehen sich auf
 Changelog
 
 
+3.2.2
+  29.11.2026
+  - Fehlerbehandlung: ungueltige oder fehlende Liga im URL-Parameter file fuehrt zu einer Fehlerseite (HTTP 400/404) statt zu einem PHP-Fehler.
+    Die Parameter file, st und selteam werden geprueft (nur vorhandene .l98-Dateien, Zahlen als Zahlen).
+  - KO-Ligen (ohne Mannschaften im Ligaformat) stuerzen nicht mehr ab, sondern zeigen einen Hinweis (HTTP 501).
+    Fehlende Mannschaften in einzelnen Partien und fehlender Key enableGameSort erzeugen keine PHP-Warnungen mehr.
+  - Admin-Optionen: alle Werte werden vor dem Speichern geprueft (Zahlenbereiche, Farben 0-255, Schalter 0/1, Schriftdatei, Texte ohne Zeilenumbrueche).
+  - Die Einbettung der PDFs in den Ligaseiten kodiert die Parameter (rawurlencode); pdf-teamplan.php ist jetzt UTF-8.
+
 3.2.1
   29.11.2026
   - R&OS Klasse 0.12.67 jetzt wieder im Originalzustand (bisher abweichende Dateien), nur die include-Pfade verwenden __DIR__.

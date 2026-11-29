@@ -122,3 +122,4 @@
 289=Legen Sie hier die Spaltenbreite für das Ergebnis fest
 290=PDF schließen
 291=Eine Zahl zwischen 0 und 31 auswählen
+292=Diese Liga hat keine Mannschaften im Ligaformat (z. B. KO-Liga) und kann nicht als PDF ausgegeben werden

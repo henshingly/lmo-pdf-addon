@@ -63,7 +63,7 @@ if($lmtype==0 && $plan==1) {
               <button type="button" class="custom-btn btn-pdf1" data-dismiss="modal"><?php echo $text['pdf'][290]?></button>
             </div>
             <div class="modal-body">
-              <embed src="<?php echo URL_TO_LMO."/addon/pdf/pdf-teamplan.php?file=".$file."&selteam=".$selteam?>" frameborder="0" width="100%" height="500px">
+              <embed src="<?php echo URL_TO_LMO."/addon/pdf/pdf-teamplan.php?file=".rawurlencode($file)."&amp;selteam=".(int)$selteam?>" frameborder="0" width="100%" height="500px">
             </div>
           </div>
         </div>

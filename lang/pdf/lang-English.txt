@@ -121,3 +121,4 @@
 288=Specify the width of the two columns for the team names
 289=Specify the column width for the result
 290=Close PDF
+292=This league has no teams in the league format (e.g. knockout league) and cannot be output as PDF

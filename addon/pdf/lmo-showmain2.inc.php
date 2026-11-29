@@ -64,7 +64,7 @@ if ($einsavehtml==1) {
                       <button type="button" class="custom-btn btn-pdf1" data-dismiss="modal"><?php echo $text['pdf'][290]?></button>
                     </div>
                     <div class="modal-body">
-                      <embed src="<?php echo URL_TO_LMO."/addon/pdf/pdf-tabelle.php?file=".$file."&amp;st=".$st; ?>" frameborder="0" width="100%" height="500px">
+                      <embed src="<?php echo URL_TO_LMO."/addon/pdf/pdf-tabelle.php?file=".rawurlencode($file)."&amp;st=".(int)$st; ?>" frameborder="0" width="100%" height="500px">
                     </div>
                   </div>
                 </div>
@@ -88,7 +88,7 @@ if ($einsavehtml==1) {
                       <button type="button" class="custom-btn btn-pdf1" data-dismiss="modal"><?php echo $text['pdf'][290]?></button>
                     </div>
                     <div class="modal-body">
-                      <embed src="<?php echo URL_TO_LMO."/addon/pdf/pdf-spielplan.php?file=".$file?>" frameborder="0" width="100%" height="500px">
+                      <embed src="<?php echo URL_TO_LMO."/addon/pdf/pdf-spielplan.php?file=".rawurlencode($file)?>" frameborder="0" width="100%" height="500px">
                     </div>
                   </div>
                 </div>

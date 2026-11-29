@@ -1,7 +1,7 @@
 <?php
-/** PDF Addon for LMO 4 für Spielplan
+/** PDF Addon for LMO 4 fÃ¼r Spielplan
   *
-  * © by Torsten Hofmann V 2.0
+  * Â© by Torsten Hofmann V 2.0
   *
   * PDF CLASS
   * http://ros.co.nz/pdf - http://www.sourceforge.net/projects/pdf-php
@@ -27,7 +27,7 @@
   * Now everything can be controlled via the Admin menu.
   * Merge all PDF Addons from Torsten Hofmann and Tim Schumacher
   *
-  * Copyright © 2017 by Dietmar Kersting
+  * Copyright Â© 2017 by Dietmar Kersting
   *
   * New PDF CLASS
   * https://github.com/rospdf/pdf-php/
@@ -35,6 +35,10 @@
 
 require_once(dirname(__FILE__).'/../../init.php');
 require_once(PATH_TO_ADDONDIR."/pdf/ini.php");
+
+if ($file === '') {
+  pdfError((string)($_GET['file'] ?? ''), isset($_GET['file']) ? 404 : 400);
+}
 
 $pdfround="";
 $Team_Name="";
@@ -44,6 +48,9 @@ $protectRows=10;
 if ($file <> '') {
   $liga=new liga();
   if ($liga->loadFile(PATH_TO_LMO."/".$dirliga.$file)==true) {
+    if (count($liga->teams) === 0) {  //e.g. knockout leagues: the league library loads no teams
+      pdfError($file, 501, 292);
+    }
     $ligaName=$liga->name;
     $filename=$text['pdf'][104];
     //$pages=count($pdf->ezPages);
@@ -103,8 +110,8 @@ if ($file <> '') {
         } else {
           $dummy="";
         }
-        if ($partie->heim->nr==$selteam) {
-          $Team_Name=$partie->heim->name;
+        if (($partie->heim->nr ?? 0)==$selteam) {
+          $Team_Name=($partie->heim->name ?? '');
           if ($pdfserie==1 and $game['spieltag']->nr === $runde/2+1) {
             $pdf->ezNewPage();
             $pdfround=$text['pdf'][106];
@@ -117,34 +124,34 @@ if ($file <> '') {
           if ($pdfteamfett==1 ) {
             if ($pdfteamnamen==2) {
               if ($teamplanicon==1) {
-                $Heim  =  "<b>".$partie->heim->mittel."</b> ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$pdf_imagesize.'>'."  ";
-                $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->mittel;
+                $Heim  =  "<b>".$partie->heim->mittel."</b> ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$pdf_imagesize.'>'."  ";
+                $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->mittel;
               } else {
                 $Heim  =  "<b>".$partie->heim->mittel."</b>";
                 $Gast  =  "-  ".$partie->gast->mittel;
               }
             } elseif ($pdfteamnamen==1) {
               if ($teamplanicon==1) {
-                $Heim  =  "<b>".$partie->heim->kurz."</b> ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$pdf_imagesize.'>'."  ";
-                $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->kurz;
+                $Heim  =  "<b>".$partie->heim->kurz."</b> ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$pdf_imagesize.'>'."  ";
+                $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->kurz;
               } else {
                 $Heim  =  "<b>".$partie->heim->kurz."</b>";
                 $Gast  =  "-  ".$partie->gast->kurz;
               }
             } else {
               if ($teamplanicon==1) {
-                $Heim  =  "<b>".$partie->heim->name."</b> ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$pdf_imagesize.'>'."  ";
-                $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->name;
+                $Heim  =  "<b>".($partie->heim->name ?? '')."</b> ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$pdf_imagesize.'>'."  ";
+                $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$pdf_imagesize.'>'."     ".($partie->gast->name ?? '');
               } else {
-                $Heim  =  "<b>".$partie->heim->name."</b>";
-                $Gast  =  "-  ".$partie->gast->name;
+                $Heim  =  "<b>".($partie->heim->name ?? '')."</b>";
+                $Gast  =  "-  ".($partie->gast->name ?? '');
               }
             }
           } else {
             if ($pdfteamnamen==2) {
               if ($teamplanicon==1) {
-                $Heim  =  $partie->heim->mittel." ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$pdf_imagesize.'>'."  ";
-                $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->mittel;
+                $Heim  =  $partie->heim->mittel." ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$pdf_imagesize.'>'."  ";
+                $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->mittel;
               } else {
                 $Heim  =  $partie->heim->mittel;
                 $Gast  =  "-  ".$partie->gast->mittel;
@@ -159,11 +166,11 @@ if ($file <> '') {
               }
             } else {
               if ($teamplanicon==1) {
-                $Heim  =  $partie->heim->name." ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$pdf_imagesize.'>'."  ";
-                $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->name;
+                $Heim  =  ($partie->heim->name ?? '')." ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$pdf_imagesize.'>'."  ";
+                $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$pdf_imagesize.'>'."     ".($partie->gast->name ?? '');
               } else {
-                $Heim  =  $partie->heim->name;
-                $Gast  =  "-  ".$partie->gast->name;
+                $Heim  =  ($partie->heim->name ?? '');
+                $Gast  =  "-  ".($partie->gast->name ?? '');
               }
             }
           }
@@ -176,8 +183,8 @@ if ($file <> '') {
               'Gast'    =>  $Gast,
               'Result'  =>  $Result));
         } else {
-          if ($partie->gast->nr ==$selteam) {
-            $Team_Name=$partie->gast->name;
+          if (($partie->gast->nr ?? 0) ==$selteam) {
+            $Team_Name=($partie->gast->name ?? '');
             if ($pdfserie==1 and $game['spieltag']->nr === $runde/2+1) {
               $pdf->ezNewPage();
               $pdfround=$text['pdf'][106];
@@ -190,34 +197,34 @@ if ($file <> '') {
             if ($pdfteamfett==1) {
               if ($pdfteamnamen==2) {
                 if ($teamplanicon==1) {
-                  $Heim  =  $partie->heim->mittel." ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$pdf_imagesize.'>'."  ";
-                  $Gast  =  "-  <b>".'<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->mittel."</b>";
+                  $Heim  =  $partie->heim->mittel." ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$pdf_imagesize.'>'."  ";
+                  $Gast  =  "-  <b>".'<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->mittel."</b>";
                 } else {
                   $Heim  =  $partie->heim->mittel;
                   $Gast  =  "-  <b>".$partie->gast->mittel."</b>";
                 }
               } elseif ($pdfteamnamen==1) {
                 if ($teamplanicon==1) {
-                  $Heim  =  $partie->heim->kurz." ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$pdf_imagesize.'>'."  ";
-                  $Gast  =  "-  <b>".'<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->kurz."</b>";
+                  $Heim  =  $partie->heim->kurz." ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$pdf_imagesize.'>'."  ";
+                  $Gast  =  "-  <b>".'<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->kurz."</b>";
                 } else {
                   $Heim  =  $partie->heim->kurz;
                   $Gast  =  "-  <b>".$partie->gast->kurz."</b>";
                 }
               } else {
                 if ($teamplanicon==1) {
-                  $Heim  =  $partie->heim->name." ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$pdf_imagesize.'>'."  ";
-                  $Gast  =  "-  <b>".'<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->name."</b>";
+                  $Heim  =  ($partie->heim->name ?? '')." ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$pdf_imagesize.'>'."  ";
+                  $Gast  =  "-  <b>".'<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$pdf_imagesize.'>'."     ".($partie->gast->name ?? '')."</b>";
                 } else {
-                  $Heim  =  $partie->heim->name;
-                  $Gast  =  "-  <b>".$partie->gast->name."</b>";
+                  $Heim  =  ($partie->heim->name ?? '');
+                  $Gast  =  "-  <b>".($partie->gast->name ?? '')."</b>";
                 }
               }
             } else {
               if ($pdfteamnamen==2) {
                 if ($teamplanicon==1) {
-                  $Heim  =  $partie->heim->mittel." ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$pdf_imagesize.'>'."  ";
-                  $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->mittel;
+                  $Heim  =  $partie->heim->mittel." ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$pdf_imagesize.'>'."  ";
+                  $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->mittel;
                 } else {
                   $Heim  =  $partie->heim->mittel;
                   $Gast  =  "-  ".$partie->gast->mittel;
@@ -232,11 +239,11 @@ if ($file <> '') {
                 }
               } else {
                 if ($teamplanicon==1) {
-                  $Heim  =  $partie->heim->name." ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$pdf_imagesize.'>'."  ";
-                  $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$pdf_imagesize.'>'."     ".$partie->gast->name;
+                  $Heim  =  ($partie->heim->name ?? '')." ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$pdf_imagesize.'>'."  ";
+                  $Gast  =  "-  ".'<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$pdf_imagesize.'>'."     ".($partie->gast->name ?? '');
                 } else {
-                  $Heim  =  $partie->heim->name;
-                  $Gast  =  "-  ".$partie->gast->name;
+                  $Heim  =  ($partie->heim->name ?? '');
+                  $Gast  =  "-  ".($partie->gast->name ?? '');
                 }
               }
             }
@@ -292,9 +299,7 @@ if ($file <> '') {
       }
     }
   } else {
-    $error=true;
-    $message= getMessage("<b><u>".$text['pdf'][13].":</u></b> ".$file,true);
-    $ligaName= $message;
+    pdfError($file, 500);
   }
 }
 
@@ -303,18 +308,4 @@ if (!$error) {
   $pdf->ezStream(['Content-Disposition'=>$filename."_".$Team_Name.'.pdf']);
   $end = microtime(true) - $start;
   error_log("Page Building pdf-teamplan.php: ".round($end, 2)." seconds");
-} else {
-?>
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-          "http://www.w3.org/TR/html4/loose.dtd">
-<html lang="de">
-<head>
-<title><?php echo "PDF Addon ".($ligaName)?></title>
-</head>
-<body>
-<?php echo $message;?>
-</body>
-</html>
-<?php
 }
-?>

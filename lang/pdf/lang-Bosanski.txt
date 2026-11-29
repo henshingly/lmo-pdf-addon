@@ -117,3 +117,4 @@
 288=Ovdje određujete širinu dvaju stupaca za imena timova
 289=Ovdje navedite širinu stupca za rezultat
 290=Zatvori PDF
+292=This league has no teams in the league format (e.g. knockout league) and cannot be output as PDF

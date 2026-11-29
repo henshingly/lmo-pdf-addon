@@ -106,6 +106,40 @@ if(isset($_POST['save']) && $_POST['save']==1){
     $pdf_tp_land_Team=                 isset($_POST["xpdf_tp_land_Team"])?                 $_POST["xpdf_tp_land_Team"]:                 $pdf_tp_land_Team;
     $pdf_tp_land_Result=               isset($_POST["xpdf_tp_land_Result"])?               $_POST["xpdf_tp_land_Result"]:               $pdf_tp_land_Result;
   }
+  //Validate the submitted values (the config file is written as "name=value" lines)
+  $pdf_int_ranges=array(  //variable name => array(min, max)
+    'pdf_TextColorRed'=>array(0,255), 'pdf_TextColorGreen'=>array(0,255), 'pdf_TextColorBlue'=>array(0,255),
+    'pdf_RectangleColorRed'=>array(0,255), 'pdf_RectangleColorGreen'=>array(0,255), 'pdf_RectangleColorBlue'=>array(0,255),
+    'pdf_table_md_gridlines'=>array(0,31), 'pdf_table_tb_gridlines'=>array(0,31), 'pdf_table_gd_gridlines'=>array(0,31),
+    'pdf_table_tb_width'=>array(0,100), 'pdf_table_md_width'=>array(0,100), 'pdf_table_gd_width'=>array(0,100),
+    'pdf_lmo_pdf_Rectangle_Width'=>array(0,300), 'pdf_lmo_pdf_Distance_Side_Edge'=>array(0,300), 'pdf_lmo_pdf_Distance_Lower_Edge'=>array(0,300),
+    'pdf_table_md_fontsize'=>array(0,72), 'pdf_table_md_tfontsize'=>array(0,72), 'pdf_table_tb_fontsize'=>array(0,72), 'pdf_table_tb_tfontsize'=>array(0,72),
+    'pdf_table_gd_fontsize'=>array(0,72), 'pdf_table_gd_tfontsize'=>array(0,72), 'pdf_tp_port_fontsize'=>array(0,72), 'pdf_tp_port_tfontsize'=>array(0,72),
+    'pdf_tp_land_fontsize'=>array(0,72), 'pdf_tp_land_tfontsize'=>array(0,72),
+    'pdf_iconsize_md'=>array(0,200), 'pdf_iconsize_tb'=>array(0,200), 'pdf_iconsize_gd'=>array(0,200), 'pdf_iconsize_tp_port'=>array(0,200), 'pdf_iconsize_tp_land'=>array(0,200),
+    'pdf_tp_port_Datum'=>array(0,600), 'pdf_tp_port_Zeit'=>array(0,600), 'pdf_tp_port_Team'=>array(0,600), 'pdf_tp_port_Result'=>array(0,600),
+    'pdf_tp_land_Datum'=>array(0,600), 'pdf_tp_land_Zeit'=>array(0,600), 'pdf_tp_land_Team'=>array(0,600), 'pdf_tp_land_Result'=>array(0,600));
+  foreach ($pdf_int_ranges as $pdf_name => $pdf_range) {
+    if (isset(${$pdf_name})) {
+      ${$pdf_name}=(string)max($pdf_range[0], min($pdf_range[1], (int)${$pdf_name}));
+    }
+  }
+  $pdf_flags=array('pdf_lmo_show_pdfimg', 'pdf_lmo_show_rectangle', 'pdf_lmo_pdf_matchday_icon', 'pdf_lmo_pdf_table_icon', 'pdf_lmo_pdf_nmatchday_icon',
+    'pdf_lmo_pdf_schedule_icon', 'pdf_lmo_show_gameday', 'pdf_lmo_show_table', 'pdf_lmo_show_nextgameday', 'pdf_lmo_pdf_format',
+    'pdf_lmo_pdf_teamfett', 'pdf_lmo_pdf_teamnamen', 'pdf_lmo_pdf_anzeige', 'pdf_lmo_pdf_serie', 'pdf_lmo_pdf_teamplanicon');
+  foreach ($pdf_flags as $pdf_name) {
+    if (isset(${$pdf_name})) {
+      ${$pdf_name}=((string)${$pdf_name} === '1') ? '1' : '0';
+    }
+  }
+  foreach (array('pdf_lmo_pdf_homepage', 'pdf_lmo_pdf_bild') as $pdf_name) {  //no line breaks or quotes in text values
+    if (isset(${$pdf_name})) {
+      ${$pdf_name}=trim(mb_substr(preg_replace('/[\x00-\x1F\x7F"]/u', '', (string)${$pdf_name}), 0, 80, 'UTF-8'));
+    }
+  }
+  if (isset($pdf_lmo_pdf_font) && !preg_match('/^[A-Za-z0-9_\-]+\.afm$/', (string)$pdf_lmo_pdf_font)) {
+    $pdf_lmo_pdf_font='Helvetica.afm';
+  }
   require(PATH_TO_LMO."/lmo-savecfg.php");
 }
 

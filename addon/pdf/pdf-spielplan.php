@@ -31,6 +31,10 @@
 require_once(dirname(__FILE__).'/../../init.php');
 require_once(PATH_TO_ADDONDIR."/pdf/ini.php");
 
+if ($file === '') {
+  pdfError((string)($_GET['file'] ?? ''), isset($_GET['file']) ? 404 : 400);
+}
+
 //A4 ist 210mm x 297mm oder 595.28 x 841.89 points
 $Total_Width='595.28';
 $Total_Height='841.89';
@@ -41,6 +45,9 @@ $protectRows=11;
 if ($file <> '') {
   $liga=new liga();
   if ($liga->loadFile(PATH_TO_LMO."/".$dirliga.$file)==true) {
+    if (count($liga->teams) === 0) {  //e.g. knockout leagues: the league library loads no teams
+      pdfError($file, 501, 292);
+    }
     $ligaName=$liga->name;
     $filename=$text['pdf'][107]."_".$ligaName;
     $pdf=new CezTableImage('a4');
@@ -100,7 +107,7 @@ if ($file <> '') {
         $pdf->ezNewPage();
         $pdf->ezSetY($Total_Height-60);
       }
-      if ($liga->options->keyValues['enableGameSort'] == "1") {  //Sorting is active in the league file
+      if (($liga->options->keyValues['enableGameSort'] ?? '0') == "1") {  //Sorting is active in the league file
         $partien = $spieltag->getPartien("datum");
       } else {                                                   //Sorting is not active in the league file
         $partien = $spieltag->partien;
@@ -111,8 +118,8 @@ if ($file <> '') {
           $pdfPartie=array(
             $text['pdf'][8]  =>  $partie->datumString($leer='__.__.____'),
             $text[549]       =>  $partie->zeitString($leer='__:__'),
-            $text[41]        =>  $partie->heim->name." ".'<C:showimage:'.HTML_iconPDF($partie->heim->name,'teams').' '.$iconsize_gd.'>'."  ",
-            $text['pdf'][6]  =>  '<C:showimage:'.HTML_iconPDF($partie->gast->name,'teams').' '.$iconsize_gd.'>'."     ".$partie->gast->name,
+            $text[41]        =>  ($partie->heim->name ?? '')." ".'<C:showimage:'.HTML_iconPDF(($partie->heim->name ?? ''),'teams').' '.$iconsize_gd.'>'."  ",
+            $text['pdf'][6]  =>  '<C:showimage:'.HTML_iconPDF(($partie->gast->name ?? ''),'teams').' '.$iconsize_gd.'>'."     ".($partie->gast->name ?? ''),
             $text['pdf'][9]  =>  $partie->hToreString()." : ".$partie->gToreString());
         $pdfSpieltag[]=$pdfPartie;
         }
@@ -121,8 +128,8 @@ if ($file <> '') {
           $pdfPartie=array(
             $text['pdf'][8]  =>  $partie->datumString($leer='__.__.____'),
             $text[549]       =>  $partie->zeitString($leer='__:__'),
-            $text[41]        =>  $partie->heim->name,
-            $text['pdf'][6]  =>  $partie->gast->name,
+            $text[41]        =>  ($partie->heim->name ?? ''),
+            $text['pdf'][6]  =>  ($partie->gast->name ?? ''),
             $text['pdf'][9]  =>  $partie->hToreString()." : ".$partie->gToreString());
           $pdfSpieltag[]=$pdfPartie;
         }
@@ -132,9 +139,7 @@ if ($file <> '') {
       ++$j;
     }
   } else {
-    $error=true;
-    $message= getMessage("<b><u>".$text['pdf'][13].":</u></b> ".$file,true);
-    $ligaName=$message;
+    pdfError($file, 500);
   }
 }
 if (!$error) {
@@ -142,18 +147,4 @@ if (!$error) {
   $pdf->ezStream(['Content-Disposition'=>$filename.'.pdf']);
   $end = microtime(true) - $start;
   error_log("Page Building pdf-spielplan.php: ".round($end, 2)." seconds");
-} else {
-?>
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-          "http://www.w3.org/TR/html4/loose.dtd">
-<html lang="de">
-<head>
-<title><?php echo "PDF Addon ".($ligaName)?></title>
-</head>
-<body>
-<?php echo $message;?>
-</body>
-</html>
-<?php
 }
-?>

@@ -117,11 +117,41 @@ $iconsize_tb=           isset($cfgarray['pdf']['iconsize_tb'])?                 
 $iconsize_tp_port=      isset($cfgarray['pdf']['iconsize_tp_port'])?             $cfgarray['pdf']['iconsize_tp_port']:0;              // Icon size in portrait format in teamplan.php
 $iconsize_tp_land=      isset($cfgarray['pdf']['iconsize_tp_land'])?             $cfgarray['pdf']['iconsize_tp_land']:0;              // Icon size in landscape format in teamplan.php
 $pdfimg=                URL_TO_IMGDIR."/pdf/".$img;                                                                                   // The entered file under "lmo_pdf_bild" is located in the folder "URL_TO_LMO/img/pdf/"
-$selteam=               isset($_GET['selteam'])?                                 $_GET['selteam']:'';                                 // The number of the selected team
-$file=                  isset($_GET['file'])?                                    $_GET['file']:'';                                    // name of the league file
-$st=                    isset($_GET['st'])?                                      $_GET['st']:0;                                       // number of the matchday
+$selteam=               (int)($_GET['selteam'] ?? 0);                                                                                 // The number of the selected team
+$st=                    (int)($_GET['st'] ?? 0);                                                                                      // number of the matchday
+$file=                  pdfCleanFile((string)($_GET['file'] ?? ''), $dirliga ?? '');                                                  // name of the league file (empty if invalid)
 
+/**
+ * Checks the league file name from the URL: only names of existing league files (".l98")
+ * below the league directory, archive sub folders are allowed.
+ *
+ * @return string the file name or an empty string if it is not valid
+ */
+function pdfCleanFile($file, $dir)
+{
+  $file=str_replace('\\', '/', trim($file));
+  if ($file === '' || strlen($file) > 200 || strpos($file, '..') !== false || $file[0] === '/') {
+    return '';
+  }
+  if (!preg_match('/^[\p{L}\p{N} _\-.\/()]+\.l98$/u', $file)) {
+    return '';
+  }
+  return is_file(PATH_TO_LMO.'/'.$dir.$file) ? $file : '';
+}
 
+/**
+ * Stops the output with an error message (HTTP status and HTML page), used instead of the PDF.
+ */
+function pdfError($requested, $status = 404, $key = 13)
+{
+  global $text;
+  http_response_code($status);
+  header('Content-Type: text/html; charset=utf-8');
+  $message=($text['pdf'][$key] ?? 'Error').($requested === '' ? '' : ': '.$requested);
+  echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>PDF</title></head><body>'
+     . '<p>'.htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</p></body></html>';
+  exit;
+}
 
 function HTML_iconPDF($img_name,$img_type,$img_size='big') {
   $subFolder = "/".$img_type."/".$img_size."/";
