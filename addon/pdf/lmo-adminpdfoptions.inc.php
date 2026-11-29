@@ -108,8 +108,6 @@ if(isset($_POST['save']) && $_POST['save']==1){
   }
   //Validate the submitted values (the config file is written as "name=value" lines)
   $pdf_int_ranges=array(  //variable name => array(min, max)
-    'pdf_TextColorRed'=>array(0,255), 'pdf_TextColorGreen'=>array(0,255), 'pdf_TextColorBlue'=>array(0,255),
-    'pdf_RectangleColorRed'=>array(0,255), 'pdf_RectangleColorGreen'=>array(0,255), 'pdf_RectangleColorBlue'=>array(0,255),
     'pdf_table_md_gridlines'=>array(0,31), 'pdf_table_tb_gridlines'=>array(0,31), 'pdf_table_gd_gridlines'=>array(0,31),
     'pdf_table_tb_width'=>array(0,100), 'pdf_table_md_width'=>array(0,100), 'pdf_table_gd_width'=>array(0,100),
     'pdf_lmo_pdf_Rectangle_Width'=>array(0,300), 'pdf_lmo_pdf_Distance_Side_Edge'=>array(0,300), 'pdf_lmo_pdf_Distance_Lower_Edge'=>array(0,300),
@@ -124,13 +122,21 @@ if(isset($_POST['save']) && $_POST['save']==1){
       ${$pdf_name}=(string)max($pdf_range[0], min($pdf_range[1], (int)${$pdf_name}));
     }
   }
+  foreach (array('pdf_TextColorRed', 'pdf_TextColorGreen', 'pdf_TextColorBlue', 'pdf_RectangleColorRed', 'pdf_RectangleColorGreen', 'pdf_RectangleColorBlue') as $pdf_name) {
+    if (isset(${$pdf_name})) {  //colour values are fractions from 0.0 to 1.0
+      ${$pdf_name}=number_format(max(0, min(1, (float)str_replace(',', '.', (string)${$pdf_name}))), 1, '.', '');
+    }
+  }
   $pdf_flags=array('pdf_lmo_show_pdfimg', 'pdf_lmo_show_rectangle', 'pdf_lmo_pdf_matchday_icon', 'pdf_lmo_pdf_table_icon', 'pdf_lmo_pdf_nmatchday_icon',
     'pdf_lmo_pdf_schedule_icon', 'pdf_lmo_show_gameday', 'pdf_lmo_show_table', 'pdf_lmo_show_nextgameday', 'pdf_lmo_pdf_format',
-    'pdf_lmo_pdf_teamfett', 'pdf_lmo_pdf_teamnamen', 'pdf_lmo_pdf_anzeige', 'pdf_lmo_pdf_serie', 'pdf_lmo_pdf_teamplanicon');
+    'pdf_lmo_pdf_teamfett', 'pdf_lmo_pdf_anzeige', 'pdf_lmo_pdf_serie', 'pdf_lmo_pdf_teamplanicon');
   foreach ($pdf_flags as $pdf_name) {
     if (isset(${$pdf_name})) {
       ${$pdf_name}=((string)${$pdf_name} === '1') ? '1' : '0';
     }
+  }
+  if (isset($pdf_lmo_pdf_teamnamen)) {  //0, 1 or 2
+    $pdf_lmo_pdf_teamnamen=in_array((string)$pdf_lmo_pdf_teamnamen, array('0', '1', '2'), true) ? (string)$pdf_lmo_pdf_teamnamen : '0';
   }
   foreach (array('pdf_lmo_pdf_homepage', 'pdf_lmo_pdf_bild') as $pdf_name) {  //no line breaks or quotes in text values
     if (isset(${$pdf_name})) {
