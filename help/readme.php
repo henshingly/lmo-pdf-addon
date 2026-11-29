@@ -45,7 +45,25 @@
 error_reporting(E_ALL);
 date_default_timezone_set('Europe/Berlin');
 
-require_once(dirname(__FILE__).'/../../../init.php');
+/*
+ * Erzeugt die Anleitung readme.pdf aus help/pdf_addon.txt (Werkzeug für den Autor, nicht für den Betrieb).
+ *
+ * Aufruf auf der Kommandozeile:
+ *   php help/readme.php /pfad/zum/lmo [ausgabe.pdf]
+ * Das LMO-Verzeichnis (mit init.php) muss das Addon (addon/pdf) und die Bilder (img/pdf) enthalten.
+ * Ohne Ausgabedatei wird readme.pdf neben diese Datei geschrieben.
+ */
+if (PHP_SAPI !== 'cli') {
+    exit('Nur auf der Kommandozeile ausführen: php readme.php /pfad/zum/lmo [ausgabe.pdf]');
+}
+$lmoDir = rtrim($argv[1] ?? '', '/\\');
+if ($lmoDir === '' || !is_file($lmoDir.'/init.php')) {
+    exit("Bitte das LMO-Verzeichnis mit der init.php angeben.\n");
+}
+$outFile = $argv[2] ?? dirname(__DIR__).'/readme.pdf';
+chdir($lmoDir);
+$_SERVER['PHP_SELF'] = '/readme.php';
+require_once($lmoDir.'/init.php');
 require_once(PATH_TO_ADDONDIR."/pdf/ini.php");
 
 class Creport extends Cezpdf {
@@ -92,7 +110,7 @@ class Creport extends Cezpdf {
 $project_url = "https://www.vest-sport.de/forum/viewtopic.php?f=11&t=40";
 $project_lmo_url ="https://www.liga-manager-online.de";
 $pdf_class_url = "https://github.com/rospdf/";
-$project_version = "3.0.1";
+$project_version = "3.3.0";
 
 $pdf = new Creport('a4','portrait', 'none', null);
 // to test on windows xampp
@@ -122,10 +140,9 @@ $codeFont = PATH_TO_ADDONDIR.'/classlib/classes/pdf/fonts/Courier.afm';
 $pdf->selectFont($mainFont);
 if (file_exists(PATH_TO_IMGDIR.'/pdf/lmo.jpg')){
   $pdf->ezText($project_lmo_url,10,array('justification'=>'centre'));
-  $pdf->ezImage($pdfimg, 1, 250, 'none', 'center',0,0);
   $pdf->addJpegFromFile(PATH_TO_IMGDIR.'/pdf/lmo.jpg', 246, 640, 100,0);
   $pdf->ezText("PDF Addon\n",30,array('justification'=>'centre'));
-  $pdf->ezText("Addons für LMO ab Version 4.0.2\n",20,array('justification'=>'centre'));
+  $pdf->ezText("Addon für LMO ab Version 4.2.0\n",20,array('justification'=>'centre'));
   $pdf->ezText("unter zu Hilfenahme von \nPHP Pdf Class Version ".VERSIONPDF." von\n",20,array('justification'=>'centre'));
   if (file_exists(PATH_TO_IMGDIR.'/pdf/ros.jpg')){
     $pdf->ezText($pdf_class_url,10,array('justification'=>'centre'));
@@ -160,7 +177,7 @@ $pdf->selectFont($mainFont);
 
 //-----------------------------------------------------------
 // load up the document content
-$data=file('./pdf_addon.txt');
+$data=file(__DIR__.'/pdf_addon.txt');
 
 $pdf->ezNewPage();
 
@@ -283,15 +300,7 @@ foreach($contents as $k=>$v){
 }
 $pdf->restoreState();
 
-if (isset($_GET['d']) && $_GET['d']){
-  echo "<pre>";
-  echo $pdf->ezOutput(TRUE);
-  echo "</pre>";
-} else {
-  $pdf->ezStream(['Content-Disposition'=>'readme.pdf']);
-}
-
-$end = microtime(true) - $start;
-error_log($end);
+file_put_contents($outFile, $pdf->ezOutput());
+echo 'Geschrieben: '.$outFile.' ('.round(microtime(true) - $start, 2)." s)\n";
 
 ?>

@@ -1,0 +1,129 @@
+# this is the text which will end up within readme.pdf, when processed
+# by readme.php.
+#
+# the syntax being used is fairly obvious:
+#
+# a line starting with '#' is a comment or a directive
+# 1<title>  is a first level heading (text is 'title')
+# 2<heading> is a second level heading (text is 'heading')
+#
+# the table of contents is automatically generated from the titles and headings.
+#
+# "#NP" starts a new page
+# "#C" starts a code section (put this on a line by itself
+# "#c" end the code section
+# "#X" and "#x" surround a block which will be executed as php code.
+#
+# <b></b> <i></i> can be used within the text with gleeful abandon
+1<Einführung>
+
+Dieses Paket enthält die PDF-Ausgabe für den Liga Manager Online (LMO) und die R&OS PHP PDF-Klasse (<c:alink:https://github.com/rospdf/pdf-php/>R&OS pdf-php</c:alink>), mit der die PDF-Dateien erzeugt werden. Es besteht aus drei Ausgaben:
+
+    1. PDF Tabelle und Spieltag (pdf-tabelle.php) von Tim Schumacher (timme)
+    2. PDF Spielplan der ganzen Liga (pdf-spielplan.php) von Torsten Hofmann
+    3. PDF Teamplan (pdf-teamplan.php) von plastic
+
+Die PDF-Ausgabe des Teamvergleichs liefert das Addon Teamvergleich mit:
+<c:alink:https://github.com/henshingly/lmo-teamvergleich>github.com/henshingly/lmo-teamvergleich</c:alink>
+
+Alle Einstellungen und Beschreibungen beziehen sich auf den <u>LMO ab Version 4.2.0</u> (lmo_php8, <c:alink:https://github.com/henshingly/lmo_php8>github.com/henshingly/lmo_php8</c:alink>). Das Addon läuft mit PHP 8.2 oder neuer; getestet mit PHP 8.3.
+
+
+2<Voraussetzungen>
+
+  - LMO ab Version 4.2.0. Er bringt die Anbindung für das Addon bereits mit (Links in den Ligaansichten, Menüpunkt "PDF-Addon" im Adminbereich). Am LMO müssen keine Dateien mehr geändert werden.
+  - PHP 8.2 oder neuer mit den Erweiterungen mbstring und iconv.
+
+
+2<Installation>
+
+Das Paket auf der Seite <c:alink:https://github.com/henshingly/lmo-pdf-addon/releases/latest>github.com/henshingly/lmo-pdf-addon</c:alink> herunterladen und entpacken. Die Ordner
+
+  - addon
+  - config
+  - img
+  - lang
+
+in das Hauptverzeichnis des LMO kopieren. Es werden keine vorhandenen LMO-Dateien überschrieben. Danach erscheinen die Links zur PDF-Ausgabe in den Ligaansichten und im Adminbereich der Menüpunkt "PDF-Addon".
+
+Wird das Addon wieder entfernt, genügt es, den Ordner addon/pdf zu löschen. Die Anbindung im LMO schaltet sich dann von selbst ab.
+#NP
+
+1<Die PDF-Ausgaben>
+
+2<PDF Tabelle und Spieltag>
+
+Unterhalb des Links "Aktuellen Spieltag drucken" erscheint der Link "Spieltag als PDF-Dokument". Die Datei zeigt den gewählten Spieltag, die Tabelle und den folgenden Spieltag.
+
+2<PDF Spielplan>
+
+Unterhalb des Links "Ligaspielplan drucken" erscheint der Link "Ligaspielplan als PDF-Dokument". Die Datei enthält alle Spieltage der Liga.
+
+2<PDF Teamplan>
+
+Unterhalb der Auswahl "Spielpläne" erscheint der Link "Spielplan als PDF-Dokument". Die Datei zeigt alle Partien der ganzen Saison der gewählten Mannschaft.
+
+2<Aufruf ohne Link>
+
+Die Ausgaben lassen sich auch direkt aufrufen, zum Beispiel für die eigene Homepage:
+
+#C
+addon/pdf/pdf-tabelle.php?file=Liga.l98
+addon/pdf/pdf-spielplan.php?file=Liga.l98
+addon/pdf/pdf-teamplan.php?file=Liga.l98&selteam=1
+#c
+
+Der Parameter file ist der Name der Ligadatei, selteam die Nummer der Mannschaft und st der Spieltag. Ungültige oder fehlende Angaben führen zu einer Fehlerseite. KO-Ligen (ohne Mannschaften im Ligaformat) können nicht als PDF ausgegeben werden; dazu erscheint ein Hinweis.
+#NP
+
+1<Einstellungen im Adminbereich>
+
+Im Adminmenü steht der Punkt "PDF-Addon" (nur für den Voll-Admin). Alle Einstellungen stehen auf einer Seite und werden vor dem Speichern geprüft. Die Werte liegen in config/pdf/cfg.txt.
+
+2<Design der PDF-Ausgabe>
+
+  - <b>Modern</b> (Standard): Kopf- und Fußzeile auf jeder Seite mit Logo, Liganame, Seitenzahl, Datum und Homepage. Ruhige Tabellen mit waagerechten Linien und heller Schattierung, die Tabellen nutzen die volle Seitenbreite. Die Farbe des Rechtecks ist die Akzentfarbe (Linie unter der Kopfzeile, Tabellenkopf).
+  - <b>Klassisch</b>: die bisherige Ausgabe mit farbigen Seitenleisten.
+
+2<Weitere Einstellungen>
+
+  - Schriftart und Schriftgrößen, Icons der Mannschaften, Darstellung der Mannschaftsnamen im Teamplan (lang, mittel oder kurz)
+  - Farben über Farbfelder
+  - Linien der Tabellen (Kontrollkästchen)
+  - Beim klassischen Design zusätzlich Seitenleisten und Spaltenbreiten; beim modernen Design werden diese Felder ausgeblendet.
+  - Die Schaltfläche "Standardwerte" setzt alles zurück. Über die Links zur Testausgabe lässt sich das Ergebnis mit einer Liga sofort ansehen (vorher speichern).
+#NP
+
+1<Changelog>
+
+3<3.3.0>
+  29.11.2026
+  - Neues PDF-Design "Modern" (Standard), "Klassisch" liefert die bisherige Ausgabe. Datei pdf-layout.php.
+  - Admin-Seite neu aufgebaut: eine Seite, geprüfte Eingaben, Farbfelder, Standardwerte, Testausgabe.
+  - Fehlerbehandlung: ungültige oder fehlende Liga führt zu einer Fehlerseite statt zu einem PHP-Fehler; KO-Ligen zeigen einen Hinweis.
+  - R&OS Klasse 0.12.67 im Originalzustand. Getestet mit PHP 8.3.
+  - Mindestanforderung LMO 4.2.0; Änderungen an LMO-Dateien sind nicht mehr nötig.
+  - Entfernt: Farbhilfe, Colorhelp.pdf, Farbhilfe.pdf und die Auswahldateien für Spieltag- und Tabellenformat.
+
+3<3.2.0>
+  30.11.2023
+  - Dateiupdate der R&OS Klasse von 0.12.49 -> 0.12.67
+
+3<3.1.0>
+  30.03.2021
+  - Dateiupdate der R&OS Klasse von 0.12.49 -> 0.12.63; Ausgabe der PDF-Dateien per Bootstrap-Modal
+
+3<3.0.0 bis 3.0.5>
+  2017 bis 2019
+  - Einbindung aller Addons in einer Addonoberfläche im Adminmenü, Anpassungen an PHP 7
+  - Mannschaftsicons in Tabellen und Spielplänen, sortierte Ausgabe der Partien eines Spieltags
+  - Dateiupdates der R&OS Klasse von 0.11.6 bis 0.12.49
+
+3<2.2 und 2.3>
+  2012 und 2013
+  - Anpassungen der originalen PDF-Addons aus dem Forum des LMO, Update der alten PDF-Klasse von 0.0.9 auf 0.11.6
+#NP
+
+1<R&OS PHP PDF Class>
+
+Die R&OS PDF-Klasse erzeugt PDF-Dokumente mit PHP, ohne dass zusätzliche Module installiert werden müssen. Sie besteht aus der Basisklasse Cpdf.php und der Hilfsklasse Cezpdf.php für Tabellen, Hintergründe und Seitenzahlen. Die Klasse unterstützt UTF-8. Die Version 0.12.67 liegt unverändert im Paket (Lizenz MIT, siehe Lizenzdatei), nur die include-Pfade verwenden __DIR__.

@@ -1,4 +1,3 @@
-[<img src="https://www.vest-sport.de/forum_files/addon_pdf.svg">](https://www.vest-sport.de/forum)
 # PDF-Addons
 
 Dieses PDF Addon Paket enthält den offiziellen GIT-Klon der R&OS PHP PDF-Klasse und 3 PDF Addons verschiedener Autoren
@@ -104,202 +103,29 @@ Die neue Version unterstützt nun auch UTF-8. Bzw.. es werden nicht UTF-8 kodier
 Die neuen Dateien der Klasse überschreiben einige alte aus dem Download der CSV-Version des LMO's.
 
 Installation
-Zur Installation des kompletten Pakets dieses zuerst einmal entpacken. Den entpackten Ordner "lmo_root" öffnen nun sollten dort einige Ordner zu sehen sein. Diese heißen -
+Das Paket entpacken und die Ordner addon, config, img und lang in das Hauptverzeichnis des LMO kopieren.
+Es werden keine vorhandenen LMO-Dateien überschrieben, und am LMO müssen keine Dateien mehr geändert werden:
+Der LMO ab Version 4.2.0 bringt die Anbindung bereits mit. Sobald das Addon vorhanden ist, erscheinen die Links zur PDF-Ausgabe
+in den Ligaansichten und im Adminbereich der Menüpunkt "PDF-Addon". Zum Entfernen genügt es, den Ordner addon/pdf zu löschen.
 
-  - addons
-  - config
-  - help
-  - img
-  - lang
-alle Ordner kopieren und in das Hauptverzeichnis deines LMO's einfügen.
-Es werden nur einige Schriftarten der alten PDF-Klasse von Wayne Munro, R&OS Ltd überschrieben.
-Das PDF-ADDON ist nun integriert. Weiter geht es mit dem Einbinden der Designoberfläche, des PDF-ADDON, in das Adminmenü.
+Voraussetzungen: LMO ab Version 4.2.0, PHP 8.2 oder neuer mit den Erweiterungen mbstring und iconv.
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Die PDF-Ausgaben
+  - PDF Tabelle und Spieltag: Link "Spieltag als PDF-Dokument" unter "Aktuellen Spieltag drucken" (pdf-tabelle.php)
+  - PDF Spielplan: Link "Ligaspielplan als PDF-Dokument" unter "Ligaspielplan drucken" (pdf-spielplan.php)
+  - PDF Teamplan: Link "Spielplan als PDF-Dokument" unter der Auswahl "Spielpläne" (pdf-teamplan.php)
 
+Direkter Aufruf, z. B. für die eigene Homepage:
+  addon/pdf/pdf-tabelle.php?file=Liga.l98
+  addon/pdf/pdf-spielplan.php?file=Liga.l98
+  addon/pdf/pdf-teamplan.php?file=Liga.l98&selteam=1
+Parameter: file = Ligadatei, selteam = Nummer der Mannschaft, st = Spieltag. KO-Ligen können nicht als PDF ausgegeben werden (Hinweis).
 
-PDF-Design Oberfläche - Adminmenü
+Einstellungen im Adminbereich
+Adminmenü → "PDF-Addon" (nur Voll-Admin). Alle Einstellungen stehen auf einer Seite und werden vor dem Speichern geprüft:
+Design (Modern oder Klassisch), Schrift, Icons, Farben, Linien der Tabellen, Mannschaftsname im Teamplan.
+Mit "Standardwerte" wird alles zurückgesetzt; über die Links zur Testausgabe lässt sich das Ergebnis mit einer Liga prüfen (vorher speichern).
+Die Werte liegen in config/pdf/cfg.txt.
 
-Installation
-
-1. Zuerst einmal wurden alle Dateien schon in Dein LMO Hauptverzeichnis kopiert? Wenn Du diese Frage mit "JA" beantworten kannst dann geht es weiter.
-
-2. Du öffnest mit einem Texteditor die Datei 
-   - lmo-adminmain.php
-Diese befindet sich im Hauptverzeichnis Deines LMO's.
-
-1. Änderung
-Die Zeilen 206 - 210 sehen folgendermaßen aus.
-
-    /*Viewer-Addon*/
-    elseif($todo=="vieweroptions"){
-      require(PATH_TO_ADDONDIR."/viewer/lmo-adminvieweroptions.php");
-    }
-    /*Viewer-Addon*/
-
-<u>unter</u> die letzte Zeile
-"/*Viewer-Addon*/"
-fügst Du folgenden Code ein.
-
-    /*PDF-Addon*/
-    elseif($todo=="pdfoptions"){
-      require(PATH_TO_ADDONDIR."/pdf/lmo-adminpdfoptions.inc.php");
-    }
-    /*PDF-Addon*/
-
-danach sollte es so aussehen.
-
-    /*Viewer-Addon*/
-    elseif($todo=="vieweroptions"){
-      require(PATH_TO_ADDONDIR."/viewer/lmo-adminvieweroptions.php");
-    }
-    /*Viewer-Addon*/
-    /*PDF-Addon*/
-    elseif($todo=="pdfoptions"){
-      require(PATH_TO_ADDONDIR."/pdf/lmo-adminpdfoptions.inc.php");
-    }
-    /*PDF-Addon*/
-
-------------------------------------------------------------
-
-2. Änderung
-Nun zum nächsten Codeeinfügen. Es sind die Zeilen 150 - 152. Die sollten so aussehen.
-
-    /*Viewer-Addon*/
-    $viewer_addr_optionen = $_SERVER['PHP_SELF']."?action=admin&amp;todo=vieweroptions";
-    /*Viewer-Addon*/
-
-Darunter (<u>nach</u> "/*PDF-Addon*/") folgenden Code einfügen.
-
-    /*PDF-Addon*/
-    $pdf_addr_optionen = $_SERVER['PHP_SELF']."?action=admin&amp;todo=pdfoptions";
-    /*PDF-Addon*/
-
-der Codebereich sollte nun so aussehen.
-
-    /*Viewer-Addon*/
-    $viewer_addr_optionen = $_SERVER['PHP_SELF']."?action=admin&amp;todo=vieweroptions";
-    /*Viewer-Addon*/
-    /*PDF-Addon*/
-    $pdf_addr_optionen = $_SERVER['PHP_SELF']."?action=admin&amp;todo=pdfoptions";
-    /*PDF-Addon*/
-
-------------------------------------------------------------
-
-3. Änderung
-kommen wir nun zum letzten einfügen von PHP Code in der lmo-admimain.php.
-Die Zeilen 104 - 106 sehen so aus.
-
-    echo $text['viewer'][20];
-  }
-  /*Viewer-Addon*/
-
-<u>darunter</u> nun den letzten Code einfügen. (wieder nach dem "/*Viewer-Addon*/")
-
-  /*PDF-Addon*/
-  echo "&nbsp;";
-  if (($todo!="pdfoptions")){
-    echo "<a href='{$adda}pdfoptions' onclick='return chklmolink();' title='{$text['pdf'][201]}'>{$text['pdf'][200]}</a>";
-  } else {
-    echo $text['pdf'][200];
-  }
-  /*PDF-Addon*/
-
-der gesamte Codebereich sollte nun so aussehen.
-
-    echo $text['viewer'][20];
-  }
-  /*Viewer-Addon*/
-  /*PDF-Addon*/
-  echo "&nbsp;";
-  if (($todo!="pdfoptions")){
-    echo "<a href='{$adda}pdfoptions' onclick='return chklmolink();' title='{$text['pdf'][201]}'>{$text['pdf'][200]}</a>";
-  } else {
-    echo $text['pdf'][200];
-  }
-  /*PDF-Addon*/
-
-Das war es auch schon für diesen Teil mit den Änderungen im Code. Die oberen 3 Codeänderungen haben nun die Ansicht des Adminbereiches um einen neuen Menüpunkt erweitert.
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-PDF Spielplan
-
-Ermöglicht das Erstellen von Spielplänen im PDF-Format.
-Nach der erfolgreichen Einbindung erscheint unterhalb der Links 'Aktuellen Spieltag drucken' ein weiterer Link namens 'Spieltag als PDF-Dokument'.
-Dieser zeigt den aktuellen Spieltag, die aktuelle Tabelle und den folgenden Spieltag in einer PDF Datei an.
-Unter dem Link 'Ligaspielplan drucken' erscheint der Link 'Ligaspielplan als PDF-Dokument'.
-Beim betätigen dieses Links erscheint eine Ausgabe aller Spieltage der Liga als PDF Datei.
-
-
-Installation
-
-1. Zuerst einmal, du hast die Dateien aus der Installation der R&OS PHP PDF Class schon in Deinen LMO kopierst.
-
-2. Nun öffnest Du die Datei
-   - lmo-showmain2.php
-Diese befindet sich im Hauptverzeichnis Deines LMO's.
-Die Zeilen 244, 245 und 246 sehen folgendermaßen aus.
-
-        $output_savehtml.=ob_get_contents();ob_end_clean();
-  }
-}
-
-<u>nach der ERSTEN schließenden Klammer</u> "}" (Zeile 245) fügst Du folgenden Code ein.
-
-  // PDF ADDON BEGIN
-  if (file_exists(PATH_TO_ADDONDIR.'/pdf/lmo-showmain2.inc.php'))
-    include(PATH_TO_ADDONDIR.'/pdf/lmo-showmain2.inc.php');
-  // PDF ADDON END
-
-danach sollte es so aussehen.
-
-        $output_savehtml.=ob_get_contents();ob_end_clean();
-  }
-  // PDF ADDON BEGIN
-  if (file_exists(PATH_TO_ADDONDIR.'/pdf/lmo-showmain2.inc.php'))
-    include(PATH_TO_ADDONDIR.'/pdf/lmo-showmain2.inc.php');
-  // PDF ADDON END
-}
-
-Das war es schon mit der Einbindung des PDF-Addon Spielplan
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-PDF Teamplan
-
-Ermöglicht die Ausgabe im Link Spielpläne des LMO in einer PDF Ausgabe.
-Hier werden die gezeigten Partien (der ganzen Session) einer ausgewählten Mannschaft als PDF-Dokument dargestellt.
-Nach der Installation erscheint unterhalb des Auswahlfensters 'Spielpläne' ein neuer Link 'Spielplan als PDF-Dokument'.
-
-Installation
-
-1. Zuerst einmal, du hast die Dateien aus der Installation der R&OS PHP PDF Class schon in Deinen LMO kopierst.
-
-2. Nun öffnest Du folgende Datei aus dem Hauptverzeichnis Deines LMO's
-     - lmo-showprogram.php
-<u>nach die letzte Zeile</u> (Zeile 161)
-
-}?>
-
-folgendes einfügen
-
-<?php
-// Teamplan ADDON BEGIN
-if (file_exists(PATH_TO_ADDONDIR.'/pdf/lmo-showprogram.inc.php'))
-  include(PATH_TO_ADDONDIR.'/pdf/lmo-showprogram.inc.php');
-// Teamplan ADDON END
-?>
-
-danach sollte es so aussehen.
-
-}?>
-<?php
-// Teamplan ADDON BEGIN
-if (file_exists(PATH_TO_ADDONDIR.'/pdf/lmo-showprogram.inc.php'))
-  include(PATH_TO_ADDONDIR.'/pdf/lmo-showprogram.inc.php');
-// Teamplan ADDON END
-?>
-
-
-Das war es schon mit der Einbindung des PDF-Addon Teamplan
+Anleitung als PDF
+Die Datei readme.pdf wird aus help/pdf_addon.txt erzeugt:  php help/readme.php /pfad/zum/lmo
