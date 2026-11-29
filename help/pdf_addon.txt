@@ -31,7 +31,7 @@ Alle Einstellungen und Beschreibungen beziehen sich auf den <u>LMO ab Version 4.
 
 2<Voraussetzungen>
 
-  - LMO ab Version 4.2.0. Er bringt die Anbindung für das Addon bereits mit (Links in den Ligaansichten, Menüpunkt "PDF-Addon" im Adminbereich). Am LMO müssen keine Dateien mehr geändert werden.
+  - LMO ab Version 4.2.0. Er bringt die Anbindung für das Addon bereits mit (Schaltflächen in den Ligaansichten, Menüpunkt "PDF-Design" im Adminbereich). Am LMO müssen keine Dateien mehr geändert werden.
   - PHP 8.2 oder neuer mit den Erweiterungen mbstring und iconv.
 
 
@@ -44,7 +44,7 @@ Das Paket auf der Seite <c:alink:https://github.com/henshingly/lmo-pdf-addon/rel
   - img
   - lang
 
-in das Hauptverzeichnis des LMO kopieren. Es werden keine vorhandenen LMO-Dateien überschrieben. Danach erscheinen die Links zur PDF-Ausgabe in den Ligaansichten und im Adminbereich der Menüpunkt "PDF-Addon".
+in das Hauptverzeichnis des LMO kopieren. Es werden keine vorhandenen LMO-Dateien überschrieben. Danach erscheinen die Schaltflächen zur PDF-Ausgabe in den Ligaansichten und im Adminbereich der Menüpunkt "PDF-Design".
 
 Wird das Addon wieder entfernt, genügt es, den Ordner addon/pdf zu löschen. Die Anbindung im LMO schaltet sich dann von selbst ab.
 #NP
@@ -53,15 +53,15 @@ Wird das Addon wieder entfernt, genügt es, den Ordner addon/pdf zu löschen. Di
 
 2<PDF Tabelle und Spieltag>
 
-Unterhalb des Links "Aktuellen Spieltag drucken" erscheint der Link "Spieltag als PDF-Dokument". Die Datei zeigt den gewählten Spieltag, die Tabelle und den folgenden Spieltag.
+Neben dem Link "Aktuellen Spieltag drucken" erscheint die Schaltfläche "Spieltag als PDF-Dokument". Die Datei zeigt den gewählten Spieltag, die Tabelle und den folgenden Spieltag.
 
 2<PDF Spielplan>
 
-Unterhalb des Links "Ligaspielplan drucken" erscheint der Link "Ligaspielplan als PDF-Dokument". Die Datei enthält alle Spieltage der Liga.
+Neben dem Link "Ligaspielplan drucken" erscheint die Schaltfläche "Ligaspielplan als PDF-Dokument". Die Datei enthält alle Spieltage der Liga.
 
 2<PDF Teamplan>
 
-Unterhalb der Auswahl "Spielpläne" erscheint der Link "Spielplan als PDF-Dokument". Die Datei zeigt alle Partien der ganzen Saison der gewählten Mannschaft.
+Unterhalb der Auswahl "Spielpläne" erscheint die Schaltfläche "Spielplan als PDF-Dokument". Die Datei zeigt alle Partien der ganzen Saison der gewählten Mannschaft.
 
 2<Aufruf ohne Link>
 
@@ -78,7 +78,7 @@ Der Parameter file ist der Name der Ligadatei, selteam die Nummer der Mannschaft
 
 1<Einstellungen im Adminbereich>
 
-Im Adminmenü steht der Punkt "PDF-Addon" (nur für den Voll-Admin). Alle Einstellungen stehen auf einer Seite und werden vor dem Speichern geprüft. Die Werte liegen in config/pdf/cfg.txt.
+Im Adminmenü steht der Punkt "PDF-Design" (nur für den Voll-Admin). Alle Einstellungen stehen auf einer Seite und werden vor dem Speichern geprüft. Die Werte liegen in config/pdf/cfg.txt.
 
 2<Design der PDF-Ausgabe>
 
@@ -102,6 +102,7 @@ Im Adminmenü steht der Punkt "PDF-Addon" (nur für den Voll-Admin). Alle Einste
   - Admin-Seite neu aufgebaut: eine Seite, geprüfte Eingaben, Farbfelder, Standardwerte, Testausgabe.
   - Fehlerbehandlung: ungültige oder fehlende Liga führt zu einer Fehlerseite statt zu einem PHP-Fehler; KO-Ligen zeigen einen Hinweis.
   - R&OS Klasse 0.12.67 im Originalzustand. Getestet mit PHP 8.3.
+  - Fehler behoben: Die Schaltfläche für den Spieltag trug die Beschriftung des Ligaspielplans (jetzt "Spieltag als PDF-Dokument").
   - Mindestanforderung LMO 4.2.0; Änderungen an LMO-Dateien sind nicht mehr nötig.
   - Entfernt: Farbhilfe, Colorhelp.pdf, Farbhilfe.pdf und die Auswahldateien für Spieltag- und Tabellenformat.
 

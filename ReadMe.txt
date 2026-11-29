@@ -105,15 +105,15 @@ Die neuen Dateien der Klasse überschreiben einige alte aus dem Download der CSV
 Installation
 Das Paket entpacken und die Ordner addon, config, img und lang in das Hauptverzeichnis des LMO kopieren.
 Es werden keine vorhandenen LMO-Dateien überschrieben, und am LMO müssen keine Dateien mehr geändert werden:
-Der LMO ab Version 4.2.0 bringt die Anbindung bereits mit. Sobald das Addon vorhanden ist, erscheinen die Links zur PDF-Ausgabe
-in den Ligaansichten und im Adminbereich der Menüpunkt "PDF-Addon". Zum Entfernen genügt es, den Ordner addon/pdf zu löschen.
+Der LMO ab Version 4.2.0 bringt die Anbindung bereits mit. Sobald das Addon vorhanden ist, erscheinen die Schaltflächen zur PDF-Ausgabe
+in den Ligaansichten und im Adminbereich der Menüpunkt "PDF-Design". Zum Entfernen genügt es, den Ordner addon/pdf zu löschen.
 
 Voraussetzungen: LMO ab Version 4.2.0, PHP 8.2 oder neuer mit den Erweiterungen mbstring und iconv.
 
 Die PDF-Ausgaben
-  - PDF Tabelle und Spieltag: Link "Spieltag als PDF-Dokument" unter "Aktuellen Spieltag drucken" (pdf-tabelle.php)
-  - PDF Spielplan: Link "Ligaspielplan als PDF-Dokument" unter "Ligaspielplan drucken" (pdf-spielplan.php)
-  - PDF Teamplan: Link "Spielplan als PDF-Dokument" unter der Auswahl "Spielpläne" (pdf-teamplan.php)
+  - PDF Tabelle und Spieltag: Schaltfläche "Spieltag als PDF-Dokument" neben "Aktuellen Spieltag drucken" (pdf-tabelle.php)
+  - PDF Spielplan: Schaltfläche "Ligaspielplan als PDF-Dokument" neben "Ligaspielplan drucken" (pdf-spielplan.php)
+  - PDF Teamplan: Schaltfläche "Spielplan als PDF-Dokument" unter der Auswahl "Spielpläne" (pdf-teamplan.php)
 
 Direkter Aufruf, z. B. für die eigene Homepage:
   addon/pdf/pdf-tabelle.php?file=Liga.l98
@@ -122,7 +122,7 @@ Direkter Aufruf, z. B. für die eigene Homepage:
 Parameter: file = Ligadatei, selteam = Nummer der Mannschaft, st = Spieltag. KO-Ligen können nicht als PDF ausgegeben werden (Hinweis).
 
 Einstellungen im Adminbereich
-Adminmenü → "PDF-Addon" (nur Voll-Admin). Alle Einstellungen stehen auf einer Seite und werden vor dem Speichern geprüft:
+Adminmenü → "PDF-Design" (nur Voll-Admin). Alle Einstellungen stehen auf einer Seite und werden vor dem Speichern geprüft:
 Design (Modern oder Klassisch), Schrift, Icons, Farben, Linien der Tabellen, Mannschaftsname im Teamplan.
 Mit "Standardwerte" wird alles zurückgesetzt; über die Links zur Testausgabe lässt sich das Ergebnis mit einer Liga prüfen (vorher speichern).
 Die Werte liegen in config/pdf/cfg.txt.

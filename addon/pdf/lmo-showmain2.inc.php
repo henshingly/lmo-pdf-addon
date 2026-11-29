@@ -54,7 +54,7 @@ if ($einsavehtml==1) {
     if (file_exists(PATH_TO_ADDONDIR."/pdf/pdf-tabelle.php")) {
 ?>
               <!-- Trigger the modal with a button -->
-              <button type="button" class="custom-btn btn-pdf1" data-toggle="modal" data-target="#pdfModal_Matchday"><span><?php echo $text['pdf'][0]?></button>
+              <button type="button" class="custom-btn btn-pdf1" data-toggle="modal" data-target="#pdfModal_Matchday"><?php echo $text['pdf'][2]; ?></button>
               <!-- PDF Modal -->
               <div class="modal fade" id="pdfModal_Matchday" tabindex="-1" role="dialog" aria-labelledby="pdfModalTitle" style="display: none;" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
@@ -78,7 +78,7 @@ if ($einsavehtml==1) {
     if (file_exists(PATH_TO_ADDONDIR . "/pdf/pdf-spielplan.php")) {
 ?>
               <!-- Trigger the modal with a button -->
-              <button type="button" class="custom-btn btn-pdf1" data-toggle="modal" data-target="#pdfModal_Schedule"><span><?php echo $text['pdf'][0]?></button>
+              <button type="button" class="custom-btn btn-pdf1" data-toggle="modal" data-target="#pdfModal_Schedule"><?php echo $text['pdf'][0]; ?></button>
               <!-- PDF Modal -->
               <div class="modal fade" id="pdfModal_Schedule" tabindex="-1" role="dialog" aria-labelledby="pdfModalTitle" style="display: none;" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
