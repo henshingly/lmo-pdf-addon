@@ -33,7 +33,7 @@ Changelog
     Die Parameter file, st und selteam werden geprüft (nur vorhandene .l98-Dateien, Zahlen als Zahlen).
   - KO-Ligen (ohne Mannschaften im Ligaformat) stürzen nicht mehr ab, sondern zeigen einen Hinweis (HTTP 501).
     Fehlende Mannschaften in einzelnen Partien und fehlender Key enableGameSort erzeugen keine PHP-Warnungen mehr.
-  - Admin-Optionen: alle Werte werden vor dem Speichern geprüft (Zahlenbereiche, Farben 0-255, Schalter 0/1, Schriftdatei, Texte ohne Zeilenumbrüche).
+  - Admin-Optionen: alle Werte werden vor dem Speichern geprüft (Zahlenbereiche, Farben 0,0 bis 1,0, Schalter 0/1, Schriftdatei, Texte ohne Zeilenumbrüche).
   - Die Einbettung der PDFs in den Ligaseiten kodiert die Parameter (rawurlencode); pdf-teamplan.php ist jetzt UTF-8.
 
 3.2.1
