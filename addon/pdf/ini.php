@@ -43,6 +43,9 @@
   */
 
 require_once(PATH_TO_ADDONDIR."/classlib/ini.php");
+// PDF-Klasse (R&OS pdf-php) und Erweiterung fuer Bilder in Tabellen; im LMO-Kern (classlib/ini.php) nicht mehr eingebunden
+require_once(PATH_TO_ADDONDIR."/classlib/classes/pdf/Cezpdf.php");
+require_once(PATH_TO_ADDONDIR."/classlib/classes/pdf/extensions/CezTableImage.php");
 if (!defined('VERSIONPDF'))    define('VERSIONPDF','0.12.67'); //Versionsnummer PDF-Class
 if (!defined('VERSIONA'))      define('VERSIONA','3.1.1');     //Versionsnummer Teamplan
 if (!defined('VERSION'))       define('VERSION','3.1.6');      //Versionsnummer Spielplan

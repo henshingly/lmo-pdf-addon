@@ -1,6 +1,8 @@
 <?php
 
-require_once('TTFsubset.php');
+//require_once('TTFsubset.php');
+// Relative Pfade führten zu Problemen. 01.08.2017 Henshingly
+require_once (__DIR__ . '/TTFsubset.php');
 
 class TTFhelper extends TTFsubset
 {

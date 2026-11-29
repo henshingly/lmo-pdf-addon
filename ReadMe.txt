@@ -19,6 +19,14 @@ Also alle hier beschriebenen Einstellungen und Codeänderungen beziehen sich auf
 Changelog
 
 
+3.2.1
+  29.11.2026
+  - R&OS Klasse 0.12.67 jetzt wieder im Originalzustand (bisher abweichende Dateien), nur die include-Pfade verwenden __DIR__.
+    Die Dateien sind identisch mit dem Addon Teamvergleich (https://github.com/henshingly/lmo-teamvergleich).
+  - PDF-Klasse und CezTableImage werden in addon/pdf/ini.php geladen, da sie im LMO-Kern (classlib/ini.php) nicht mehr eingebunden werden
+    (Fehler "Class CezTableImage not found").
+  - Lizenz der R&OS Klasse (MIT) und der Schrift-Lizenz ergaenzt, getestet mit PHP 8.3.
+
 3.2.0
   30.11.2023
   - Dateiupdate der R&OS Klasse von 0.12.49 -> 0.12.67
