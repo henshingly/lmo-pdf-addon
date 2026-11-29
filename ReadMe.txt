@@ -13,7 +13,7 @@ Dieses Paket wurde von mir neu geschnürt um diverse festgestellte Bugs zu entfe
 Ich muss außerdem zugeben das ich nicht den originalen <a href="https://www.liga-manager-online.de/homepage/homepage/download/">LMO 4.0.2a</a>,
 von der Webseite www.liga-manager-online.de, genommen habe. Sondern den LMO mit PHP8 Unterstützung aus meinem <a target="_blank" href="https://github.com/henshingly/lmo_php8">Repositories</a>.
 Außerdem wurde noch die Verwendbarkeit der Addons unter PHP8 getestet. Bei mir lief es auch unter PHP Version 8.2.4.
-Also alle hier beschriebenen Einstellungen und Codeänderungen beziehen sich auf die <u>LMO_PHP8</u> Version 4.1.3 oder höher.
+Also alle hier beschriebenen Einstellungen und Codeänderungen beziehen sich auf die <u>LMO_PHP8</u> Version 4.2.0 oder höher (Mindestanforderung für die Installation dieses Addons).
 
 
 Changelog
