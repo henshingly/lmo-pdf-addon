@@ -42,668 +42,450 @@
   * DAS ENTFERNEN ODER DIE ÄNDERUNG DER COPYRIGHT-HINWEISE IST NICHT ERLAUBT!
   */
 
+/**
+ * Admin page of the PDF addon (included by lmo-adminmain.php, todo=pdfoptions).
+ *
+ * The form is generated from the field table in pdfAdmFields(); the same table is used to validate the
+ * submitted values before they are written to config/pdf/cfg.txt by the LMO core (lmo-savecfg.php).
+ * The stored keys of cfg.txt did not change.
+ */
+
 require_once(PATH_TO_LMO."/lmo-admintest.php");
+
+/**
+ * Text of the addon language file or of the LMO language file.
+ * Notation: "p:293" = $text['pdf'][293], "t:437" = $text[437], everything else is used as it is.
+ */
+function pdfAdmText($part)
+{
+  global $text;
+  if (preg_match('/^p:(\d+)$/', $part, $match)) {
+    return (string)($text['pdf'][$match[1]] ?? ($text['pdf'][sprintf('%03d', $match[1])] ?? ''));
+  }
+  if (preg_match('/^t:(\d+)$/', $part, $match)) {
+    return (string)($text[$match[1]] ?? '');
+  }
+  return $part;
+}
+
+/**
+ * Joins the parts of a label (see pdfAdmText()).
+ */
+function pdfAdmLabel(array $parts)
+{
+  return implode('', array_map('pdfAdmText', $parts));
+}
+
+/**
+ * Names of the PDF fonts (".afm" files).
+ */
+function pdfAdmFonts()
+{
+  $fonts=array();
+  foreach (scandir(PATH_TO_ADDONDIR.'/classlib/classes/pdf/fonts') ?: array() as $entry) {
+    if (preg_match('/^[A-Za-z0-9_\-]+\.afm$/', $entry)) {
+      $fonts[]=$entry;
+    }
+  }
+  return $fonts;
+}
+
+/**
+ * The fields of the page: key in cfg.txt => definition.
+ * type: bool (show/hide), choice (options), int (min, max), text (max length), font, color (keys), grid (bit mask)
+ * mode: "classic" = only effective in the classic design (hidden for the modern design)
+ */
+function pdfAdmFields()
+{
+  $yesNo=array('1'=>'p:263', '0'=>'p:264');
+  $fields=array();
+  $add=function ($section, $key, $type, $label, $help, $default, array $extra = array()) use (&$fields) {
+    $fields[$key]=array_merge(array('section'=>$section, 'type'=>$type, 'label'=>$label, 'help'=>$help, 'default'=>$default, 'mode'=>'both'), $extra);
+  };
+  $fontLabel=array('t:437', ': ', 'p:275');
+  $titleFontLabel=array('t:437', ': ', 't:537', ' ', 't:16');
+
+  //general
+  $add('general', 'lmo_pdf_design', 'choice', array('p:293'), 'p:294', '1', array('options'=>array('1'=>'p:295', '0'=>'p:296')));
+  $add('general', 'lmo_pdf_homepage', 'text', array('p:211'), 'p:212', 'your URL or Teamname', array('max'=>80));
+  $add('general', 'lmo_pdf_bild', 'text', array('p:209'), 'p:210', 'logo.png', array('max'=>80));
+  $add('general', 'lmo_show_pdfimg', 'bool', array('p:209', ': ', 'p:263', '/', 'p:264'), 'p:111', '1');
+  $add('general', 'lmo_pdf_font', 'font', array('p:236'), 'p:237', 'Helvetica.afm');
+  $add('general', 'RectangleColor', 'color', array('p:226'), 'p:297', '0000ff', array('keys'=>array('RectangleColorRed', 'RectangleColorGreen', 'RectangleColorBlue')));
+  $add('general', 'TextColor', 'color', array('t:442'), 'p:198', 'ffffff', array('keys'=>array('TextColorRed', 'TextColorGreen', 'TextColorBlue'), 'mode'=>'classic'));
+  $add('general', 'lmo_show_rectangle', 'bool', array('p:112'), 'p:113', '1', array('mode'=>'classic'));
+  $add('general', 'lmo_pdf_Rectangle_Width', 'int', array('p:220'), 'p:221', '40', array('min'=>0, 'max'=>300, 'mode'=>'classic'));
+  $add('general', 'lmo_pdf_Distance_Side_Edge', 'int', array('p:222'), 'p:223', '7', array('min'=>0, 'max'=>300, 'mode'=>'classic'));
+  $add('general', 'lmo_pdf_Distance_Lower_Edge', 'int', array('p:224'), 'p:225', '8', array('min'=>0, 'max'=>300, 'mode'=>'classic'));
+
+  //table and matchday
+  $add('table', 'lmo_pdf_matchday_icon', 'bool', array('p:265'), 'p:262', '0');
+  $add('table', 'lmo_pdf_table_icon', 'bool', array('p:266'), 'p:262', '1');
+  $add('table', 'lmo_pdf_nmatchday_icon', 'bool', array('p:267'), 'p:262', '0');
+  $add('table', 'lmo_show_gameday', 'bool', array('t:16', ': ', 'p:108'), 'p:272', '1');
+  $add('table', 'lmo_show_table', 'bool', array('t:16', ': ', 'p:109'), 'p:272', '1');
+  $add('table', 'lmo_show_nextgameday', 'bool', array('t:16', ': ', 'p:110'), 'p:272', '1');
+  $add('matchday', 'table_md_tfontsize', 'int', $titleFontLabel, 't:438', '9', array('min'=>0, 'max'=>72));
+  $add('matchday', 'table_md_fontsize', 'int', $fontLabel, 't:438', '8', array('min'=>0, 'max'=>72));
+  $add('matchday', 'iconsize_md', 'int', array('p:276'), 'p:277', '8', array('min'=>0, 'max'=>200));
+  $add('matchday', 'table_md_width', 'int', array('p:268'), 'p:269', '80', array('min'=>0, 'max'=>100, 'mode'=>'classic', 'unit'=>'%'));
+  $add('matchday', 'table_md_gridlines', 'grid', array('p:283', ': ', 'p:279'), 'p:284', '14', array('mode'=>'classic'));
+  $add('league', 'table_tb_tfontsize', 'int', $titleFontLabel, 't:438', '12', array('min'=>0, 'max'=>72));
+  $add('league', 'table_tb_fontsize', 'int', $fontLabel, 't:438', '10', array('min'=>0, 'max'=>72));
+  $add('league', 'iconsize_tb', 'int', array('p:276'), 'p:277', '11', array('min'=>0, 'max'=>200));
+  $add('league', 'table_tb_width', 'int', array('p:268'), 'p:270', '80', array('min'=>0, 'max'=>100, 'mode'=>'classic', 'unit'=>'%'));
+  $add('league', 'table_tb_gridlines', 'grid', array('p:283', ': ', 'p:279'), 'p:284', '5', array('mode'=>'classic'));
+
+  //schedule
+  $add('schedule', 'table_gd_tfontsize', 'int', $titleFontLabel, 't:438', '9', array('min'=>0, 'max'=>72));
+  $add('schedule', 'table_gd_fontsize', 'int', $fontLabel, 't:438', '8', array('min'=>0, 'max'=>72));
+  $add('schedule', 'lmo_pdf_schedule_icon', 'bool', array('p:265'), 'p:262', '0');
+  $add('schedule', 'iconsize_gd', 'int', array('p:276'), 'p:277', '10', array('min'=>0, 'max'=>200));
+  $add('schedule', 'table_gd_width', 'int', array('p:268'), 'p:285', '60', array('min'=>0, 'max'=>100, 'mode'=>'classic', 'unit'=>'%'));
+  $add('schedule', 'table_gd_gridlines', 'grid', array('p:283', ': ', 'p:279'), 'p:284', '7', array('mode'=>'classic'));
+
+  //team plan
+  $add('teamplan', 'lmo_pdf_format', 'choice', array('p:238'), 'p:241', '0', array('options'=>array('1'=>'p:239', '0'=>'p:240')));
+  $add('teamplan', 'lmo_pdf_teamfett', 'choice', array('p:242'), 'p:243', '0', array('options'=>array('1'=>'p:244', '0'=>'p:245')));
+  $add('teamplan', 'lmo_pdf_teamnamen', 'choice', array('p:246'), 'p:247', '0', array('options'=>array('0'=>'p:248', '2'=>'p:249', '1'=>'p:250')));
+  $add('teamplan', 'lmo_pdf_anzeige', 'choice', array('p:251'), 'p:252', '1', array('options'=>array('1'=>'p:253', '0'=>'p:254')));
+  $add('teamplan', 'lmo_pdf_serie', 'choice', array('p:255'), 'p:256', '1', array('options'=>array('0'=>'p:259', '1'=>'p:260')));
+  $add('teamplan', 'lmo_pdf_teamplanicon', 'bool', array('p:261'), 'p:262', '0');
+  foreach (array('port'=>array('portrait', '1', array('10', '15', '10', '62', '38', '150', '50')), 'land'=>array('landscape', '0', array('15', '20', '15', '90', '48', '200', '50'))) as $mode=>$info) {
+    $section=$info[0];
+    [$fontSize, $titleFontSize, $iconSize, $date, $time, $team, $result]=$info[2];
+    $add($section, 'tp_'.$mode.'_tfontsize', 'int', $titleFontLabel, 't:438', $titleFontSize, array('min'=>0, 'max'=>72));
+    $add($section, 'tp_'.$mode.'_fontsize', 'int', $fontLabel, 't:438', $fontSize, array('min'=>0, 'max'=>72));
+    $add($section, 'iconsize_tp_'.$mode, 'int', array('p:276'), 'p:277', $iconSize, array('min'=>0, 'max'=>200));
+    $add($section, 'tp_'.$mode.'_Datum', 'int', array('p:274', ': ', 'p:8'), 'p:286', $date, array('min'=>0, 'max'=>600));
+    $add($section, 'tp_'.$mode.'_Zeit', 'int', array('p:274', ': ', 't:549'), 'p:287', $time, array('min'=>0, 'max'=>600));
+    $add($section, 'tp_'.$mode.'_Team', 'int', array('p:274', ': ', 't:41', '/', 'p:6'), 'p:288', $team, array('min'=>0, 'max'=>600));
+    $add($section, 'tp_'.$mode.'_Result', 'int', array('p:274', ': ', 'p:9'), 'p:289', $result, array('min'=>0, 'max'=>600));
+  }
+  return $fields;
+}
+
+/**
+ * Titles of the sections.
+ */
+function pdfAdmSections()
+{
+  return array(
+    'general'   => array('p:203'),
+    'table'     => array('p:15', ' ', 'p:204'),
+    'matchday'  => array('p:200', ': ', 'p:273'),
+    'league'    => array('p:200', ': ', 'p:271'),
+    'schedule'  => array('p:15', ' ', 'p:107'),
+    'teamplan'  => array('p:206'),
+    'portrait'  => array('p:200', ': ', 'p:239'),
+    'landscape' => array('p:200', ': ', 'p:240'));
+}
+
+/**
+ * Converts the colour values of the cfg.txt (fractions 0.0 to 1.0) to "rrggbb".
+ */
+function pdfAdmColorToHex(array $fractions)
+{
+  $hex='';
+  foreach ($fractions as $value) {
+    $hex.=sprintf('%02x', (int)round(max(0, min(1, (float)$value))*255));
+  }
+  return $hex;
+}
+
+/**
+ * Converts "rrggbb" to the three fraction values (two decimals).
+ *
+ * @return array|null null if the value is not a colour
+ */
+function pdfAdmHexToColor($hex)
+{
+  $hex=ltrim((string)$hex, '#');
+  if (!preg_match('/^[0-9a-fA-F]{6}$/', $hex)) {
+    return null;
+  }
+  $values=array();
+  foreach (str_split($hex, 2) as $part) {
+    $values[]=number_format(hexdec($part)/255, 2, '.', '');
+  }
+  return $values;
+}
+
+/**
+ * Validates the submitted values.
+ *
+ * @param array $post   $_POST
+ * @param array $fields result of pdfAdmFields()
+ * @param array $current current values: key in cfg.txt => value
+ * @return array array(values (cfg key => value), errors (labels of invalid fields))
+ */
+function pdfAdmCheck(array $post, array $fields, array $current)
+{
+  $values=array();
+  $errors=array();
+  $fonts=pdfAdmFonts();
+  foreach ($fields as $key=>$field) {
+    $name='xpdf_'.$key;
+    $label=pdfAdmLabel($field['label']);
+    $raw=$post[$name] ?? null;
+    switch ($field['type']) {
+      case 'bool':
+      case 'choice':
+        $allowed=$field['type'] === 'bool' ? array('1', '0') : array_map('strval', array_keys($field['options']));
+        if ($raw === null) {
+          $values[$key]=(string)($current[$key] ?? $field['default']);
+        } elseif (in_array((string)$raw, $allowed, true)) {
+          $values[$key]=(string)$raw;
+        } else {
+          $errors[]=$label;
+        }
+        break;
+      case 'int':
+        if ($raw === null || trim((string)$raw) === '') {
+          $values[$key]=(string)($current[$key] ?? $field['default']);
+        } elseif (preg_match('/^\d{1,4}$/', trim((string)$raw)) && (int)$raw >= $field['min'] && (int)$raw <= $field['max']) {
+          $values[$key]=(string)(int)$raw;
+        } else {
+          $errors[]=$label.' ('.$field['min'].'-'.$field['max'].')';
+        }
+        break;
+      case 'text':
+        $value=trim(mb_substr(preg_replace('/[\x00-\x1F\x7F"]/u', '', (string)($raw ?? ($current[$key] ?? $field['default']))), 0, $field['max'], 'UTF-8'));
+        $values[$key]=$value;
+        break;
+      case 'font':
+        $value=(string)($raw ?? ($current[$key] ?? $field['default']));
+        if (in_array($value, $fonts, true)) {
+          $values[$key]=$value;
+        } else {
+          $errors[]=$label;
+        }
+        break;
+      case 'color':
+        $color=$raw === null ? null : pdfAdmHexToColor($raw);
+        if ($raw === null) {
+          foreach ($field['keys'] as $colorKey) {
+            $values[$colorKey]=(string)($current[$colorKey] ?? '0.0');
+          }
+        } elseif ($color === null) {
+          $errors[]=$label;
+        } else {
+          foreach ($field['keys'] as $index=>$colorKey) {
+            $values[$colorKey]=$color[$index];
+          }
+        }
+        break;
+      case 'grid':
+        $bits=0;
+        foreach ((array)($raw ?? array()) as $bit) {
+          if (in_array((string)$bit, array('16', '8', '4', '2', '1'), true)) {
+            $bits|=(int)$bit;
+          }
+        }
+        $values[$key]=(string)$bits;
+        break;
+    }
+  }
+  return array($values, $errors);
+}
+
+/**
+ * Prints the input of a field.
+ */
+function pdfAdmInput($key, array $field, $value, array $colorValues)
+{
+  $name='xpdf_'.$key;
+  $change=' onChange="if (typeof dolmoedit === \'function\') { dolmoedit(); }"';
+  $title=htmlspecialchars(pdfAdmText($field['help']), ENT_QUOTES, 'UTF-8');
+  switch ($field['type']) {
+    case 'bool':
+    case 'choice':
+      $options=$field['type'] === 'bool' ? array('1'=>'p:263', '0'=>'p:264') : $field['options'];
+      $html=array();
+      foreach ($options as $optionValue=>$optionLabel) {
+        $html[]='<label><input type="radio" name="'.$name.'" value="'.htmlspecialchars((string)$optionValue).'"'
+          .((string)$value === (string)$optionValue ? ' checked' : '').$change.'> '.htmlspecialchars(pdfAdmText($optionLabel), ENT_QUOTES, 'UTF-8').'</label>';
+      }
+      return implode(' &nbsp;|&nbsp; ', $html);
+    case 'int':
+      return '<input class="lmo-formular-input" type="text" inputmode="numeric" name="'.$name.'" size="5" maxlength="4" value="'.htmlspecialchars((string)$value).'" title="'.$field['min'].'-'.$field['max'].'"'.$change.'>'.(isset($field['unit']) ? ' '.$field['unit'] : '');
+    case 'text':
+      return '<input class="lmo-formular-input" type="text" name="'.$name.'" size="30" maxlength="'.$field['max'].'" value="'.htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8').'" title="'.$title.'"'.$change.'>';
+    case 'font':
+      $html='<select class="lmo-formular-input" name="'.$name.'" title="'.$title.'"'.$change.'>';
+      foreach (pdfAdmFonts() as $font) {
+        $html.='<option value="'.htmlspecialchars($font).'"'.($font === $value ? ' selected' : '').'>'.htmlspecialchars(pathinfo($font, PATHINFO_FILENAME)).'</option>';
+      }
+      return $html.'</select>';
+    case 'color':
+      return '<input type="color" name="'.$name.'" value="#'.pdfAdmColorToHex($colorValues).'"'.$change.'>';
+    case 'grid':
+      $labels=array(16=>'p:298', 8=>'p:299', 4=>'p:300', 2=>'p:301', 1=>'p:302');
+      $html=array();
+      foreach ($labels as $bit=>$label) {
+        $html[]='<label style="white-space:nowrap"><input type="checkbox" name="'.$name.'[]" value="'.$bit.'"'.(((int)$value & $bit) ? ' checked' : '').$change.'> '.htmlspecialchars(pdfAdmText($label), ENT_QUOTES, 'UTF-8').'</label>';
+      }
+      return implode('<br>', $html);
+  }
+  return '';
+}
+
+//current values: the LMO core has loaded config/pdf/cfg.txt into $pdf_<key>
 if (!isset($cfgarray['pdf']['lmo_pdf_design'])) {  //new option: modern design is the default
   $cfgarray['pdf']['lmo_pdf_design']='1';
 }
-if (!isset($pdf_lmo_pdf_design)) {
-  $pdf_lmo_pdf_design=$cfgarray['pdf']['lmo_pdf_design'];
+$pdfFields=pdfAdmFields();
+$pdfCurrent=array();
+foreach ($cfgarray['pdf'] as $pdfKey=>$pdfValue) {
+  $pdfCurrent[$pdfKey]=isset(${'pdf_'.$pdfKey}) ? ${'pdf_'.$pdfKey} : $pdfValue;
 }
-isset($_REQUEST['show'])?$show=$_REQUEST['show']:$show=0;
-if(isset($_POST['save']) && $_POST['save']==1){
-  if ($show==0) {
-    $pdf_lmo_pdf_design=               isset($_POST["xpdf_lmo_pdf_design"])?               $_POST["xpdf_lmo_pdf_design"]:               $pdf_lmo_pdf_design;
-    $pdf_lmo_pdf_font=                 isset($_POST["xpdf_lmo_pdf_font"])?                 $_POST["xpdf_lmo_pdf_font"]:                 $pdf_lmo_pdf_font;
-    $pdf_lmo_pdf_homepage=             isset($_POST["xpdf_lmo_pdf_homepage"])?             $_POST["xpdf_lmo_pdf_homepage"]:             $pdf_lmo_pdf_homepage;
-    $pdf_lmo_pdf_bild=                 isset($_POST["xpdf_lmo_pdf_bild"])?                 $_POST["xpdf_lmo_pdf_bild"]:                 $pdf_lmo_pdf_bild;
-    $pdf_lmo_show_pdfimg=              isset($_POST["xpdf_lmo_show_pdfimg"])?              $_POST["xpdf_lmo_show_pdfimg"]:              $pdf_lmo_show_pdfimg;
-    $pdf_lmo_show_rectangle=           isset($_POST["xpdf_lmo_show_rectangle"])?           $_POST["xpdf_lmo_show_rectangle"]:           $pdf_lmo_show_rectangle;
-    $pdf_lmo_pdf_Rectangle_Width=      isset($_POST["xpdf_lmo_pdf_Rectangle_Width"])?      $_POST["xpdf_lmo_pdf_Rectangle_Width"]:      $pdf_lmo_pdf_Rectangle_Width;
-    $pdf_lmo_pdf_Distance_Side_Edge=   isset($_POST["xpdf_lmo_pdf_Distance_Side_Edge"])?   $_POST["xpdf_lmo_pdf_Distance_Side_Edge"]:   $pdf_lmo_pdf_Distance_Side_Edge;
-    $pdf_lmo_pdf_Distance_Lower_Edge=  isset($_POST["xpdf_lmo_pdf_Distance_Lower_Edge"])?  $_POST["xpdf_lmo_pdf_Distance_Lower_Edge"]:  $pdf_lmo_pdf_Distance_Lower_Edge;
-    $pdf_TextColorRed=                 isset($_POST["xpdf_TextColorRed"])?                 $_POST["xpdf_TextColorRed"]:                 $pdf_TextColorRed;
-    $pdf_TextColorGreen=               isset($_POST["xpdf_TextColorGreen"])?               $_POST["xpdf_TextColorGreen"]:               $pdf_TextColorGreen;
-    $pdf_TextColorBlue=                isset($_POST["xpdf_TextColorBlue"])?                $_POST["xpdf_TextColorBlue"]:                $pdf_TextColorBlue;
-    $pdf_RectangleColorRed=            isset($_POST["xpdf_RectangleColorRed"])?            $_POST["xpdf_RectangleColorRed"]:            $pdf_RectangleColorRed;
-    $pdf_RectangleColorGreen=          isset($_POST["xpdf_RectangleColorGreen"])?          $_POST["xpdf_RectangleColorGreen"]:          $pdf_RectangleColorGreen;
-    $pdf_RectangleColorBlue=           isset($_POST["xpdf_RectangleColorBlue"])?           $_POST["xpdf_RectangleColorBlue"]:           $pdf_RectangleColorBlue;
-  } elseif ($show==1) {
-    $pdf_lmo_pdf_matchday_icon=        isset($_POST["xpdf_lmo_pdf_matchday_icon"])?        $_POST["xpdf_lmo_pdf_matchday_icon"]:        '0';
-    $pdf_lmo_pdf_table_icon=           isset($_POST["xpdf_lmo_pdf_table_icon"])?           $_POST["xpdf_lmo_pdf_table_icon"]:           '0';
-    $pdf_lmo_pdf_nmatchday_icon=       isset($_POST["xpdf_lmo_pdf_nmatchday_icon"])?       $_POST["xpdf_lmo_pdf_nmatchday_icon"]:       '0';
-    $pdf_table_md_gridlines=           isset($_POST["xpdf_table_md_gridlines"])?           $_POST["xpdf_table_md_gridlines"]:           '0';
-    $pdf_table_tb_gridlines=           isset($_POST["xpdf_table_tb_gridlines"])?           $_POST["xpdf_table_tb_gridlines"]:           '0';
-    $pdf_table_tb_width=               isset($_POST["xpdf_table_tb_width"])?               $_POST["xpdf_table_tb_width"]:               $pdf_table_tb_width;
-    $pdf_table_md_width=               isset($_POST["xpdf_table_md_width"])?               $_POST["xpdf_table_md_width"]:               $pdf_table_md_width;
-    $pdf_lmo_show_gameday=             isset($_POST["xpdf_lmo_show_gameday"])?             $_POST["xpdf_lmo_show_gameday"]:             $pdf_lmo_show_gameday;
-    $pdf_lmo_show_table=               isset($_POST["xpdf_lmo_show_table"])?               $_POST["xpdf_lmo_show_table"]:               $pdf_lmo_show_table;
-    $pdf_lmo_show_nextgameday=         isset($_POST["xpdf_lmo_show_nextgameday"])?         $_POST["xpdf_lmo_show_nextgameday"]:         $pdf_lmo_show_nextgameday;
-    $pdf_table_md_fontsize=            isset($_POST["xpdf_table_md_fontsize"])?            $_POST["xpdf_table_md_fontsize"]:            $pdf_table_md_fontsize;
-    $pdf_table_md_tfontsize=           isset($_POST["xpdf_table_md_tfontsize"])?           $_POST["xpdf_table_md_tfontsize"]:           $pdf_table_md_tfontsize;
-    $pdf_table_tb_fontsize=            isset($_POST["xpdf_table_tb_fontsize"])?            $_POST["xpdf_table_tb_fontsize"]:            $pdf_table_tb_fontsize;
-    $pdf_table_tb_tfontsize=           isset($_POST["xpdf_table_tb_tfontsize"])?           $_POST["xpdf_table_tb_tfontsize"]:           $pdf_table_tb_tfontsize;
-    $pdf_iconsize_md=                  isset($_POST["xpdf_iconsize_md"])?                  $_POST["xpdf_iconsize_md"]:                  $pdf_iconsize_md;
-    $pdf_iconsize_tb=                  isset($_POST["xpdf_iconsize_tb"])?                  $_POST["xpdf_iconsize_tb"]:                  $pdf_iconsize_tb;
-  } elseif ($show==2) {
-    $pdf_lmo_pdf_schedule_icon=        isset($_POST["xpdf_lmo_pdf_schedule_icon"])?        $_POST["xpdf_lmo_pdf_schedule_icon"]:        '0';
-    $pdf_table_gd_gridlines=           isset($_POST["xpdf_table_gd_gridlines"])?           $_POST["xpdf_table_gd_gridlines"]:           '0';
-    $pdf_table_gd_width=               isset($_POST["xpdf_table_gd_width"])?               $_POST["xpdf_table_gd_width"]:               $pdf_table_gd_width;
-    $pdf_table_gd_fontsize=            isset($_POST["xpdf_table_gd_fontsize"])?            $_POST["xpdf_table_gd_fontsize"]:            $pdf_table_gd_fontsize;
-    $pdf_table_gd_tfontsize=           isset($_POST["xpdf_table_gd_tfontsize"])?           $_POST["xpdf_table_gd_tfontsize"]:           $pdf_table_gd_tfontsize;
-    $pdf_iconsize_gd=                  isset($_POST["xpdf_iconsize_gd"])?                  $_POST["xpdf_iconsize_gd"]:                  $pdf_iconsize_gd;
-  } elseif ($show==3) {
-    $pdf_lmo_pdf_format=               isset($_POST["xpdf_lmo_pdf_format"])?               $_POST["xpdf_lmo_pdf_format"]:               '0';
-    $pdf_lmo_pdf_teamfett=             isset($_POST["xpdf_lmo_pdf_teamfett"])?             $_POST["xpdf_lmo_pdf_teamfett"]:             '0';
-    $pdf_lmo_pdf_teamnamen=            isset($_POST["xpdf_lmo_pdf_teamnamen"])?            $_POST["xpdf_lmo_pdf_teamnamen"]:            '0';
-    $pdf_lmo_pdf_anzeige=              isset($_POST["xpdf_lmo_pdf_anzeige"])?              $_POST["xpdf_lmo_pdf_anzeige"]:              '0';
-    $pdf_lmo_pdf_serie=                isset($_POST["xpdf_lmo_pdf_serie"])?                $_POST["xpdf_lmo_pdf_serie"]:                '0';
-    $pdf_lmo_pdf_teamplanicon=         isset($_POST["xpdf_lmo_pdf_teamplanicon"])?         $_POST["xpdf_lmo_pdf_teamplanicon"]:         '0';
-    $pdf_iconsize_tp_port=             isset($_POST["xpdf_iconsize_tp_port"])?             $_POST["xpdf_iconsize_tp_port"]:             $pdf_iconsize_tp_port;
-    $pdf_iconsize_tp_land=             isset($_POST["xpdf_iconsize_tp_land"])?             $_POST["xpdf_iconsize_tp_land"]:             $pdf_iconsize_tp_land;
-    $pdf_tp_port_fontsize=             isset($_POST["xpdf_tp_port_fontsize"])?             $_POST["xpdf_tp_port_fontsize"]:             $pdf_tp_port_fontsize;
-    $pdf_tp_port_tfontsize=            isset($_POST["xpdf_tp_port_tfontsize"])?            $_POST["xpdf_tp_port_tfontsize"]:            $pdf_tp_port_tfontsize;
-    $pdf_tp_port_Datum=                isset($_POST["xpdf_tp_port_Datum"])?                $_POST["xpdf_tp_port_Datum"]:                $pdf_tp_port_Datum;
-    $pdf_tp_port_Zeit=                 isset($_POST["xpdf_tp_port_Zeit"])?                 $_POST["xpdf_tp_port_Zeit"]:                 $pdf_tp_port_Zeit;
-    $pdf_tp_port_Team=                 isset($_POST["xpdf_tp_port_Team"])?                 $_POST["xpdf_tp_port_Team"]:                 $pdf_tp_port_Team;
-    $pdf_tp_port_Result=               isset($_POST["xpdf_tp_port_Result"])?               $_POST["xpdf_tp_port_Result"]:               $pdf_tp_port_Result;
-    $pdf_tp_land_fontsize=             isset($_POST["xpdf_tp_land_fontsize"])?             $_POST["xpdf_tp_land_fontsize"]:             $pdf_tp_land_fontsize;
-    $pdf_tp_land_tfontsize=            isset($_POST["xpdf_tp_land_tfontsize"])?            $_POST["xpdf_tp_land_tfontsize"]:            $pdf_tp_land_tfontsize;
-    $pdf_tp_land_Datum=                isset($_POST["xpdf_tp_land_Datum"])?                $_POST["xpdf_tp_land_Datum"]:                $pdf_tp_land_Datum;
-    $pdf_tp_land_Zeit=                 isset($_POST["xpdf_tp_land_Zeit"])?                 $_POST["xpdf_tp_land_Zeit"]:                 $pdf_tp_land_Zeit;
-    $pdf_tp_land_Team=                 isset($_POST["xpdf_tp_land_Team"])?                 $_POST["xpdf_tp_land_Team"]:                 $pdf_tp_land_Team;
-    $pdf_tp_land_Result=               isset($_POST["xpdf_tp_land_Result"])?               $_POST["xpdf_tp_land_Result"]:               $pdf_tp_land_Result;
-  }
-  //Validate the submitted values (the config file is written as "name=value" lines)
-  $pdf_int_ranges=array(  //variable name => array(min, max)
-    'pdf_table_md_gridlines'=>array(0,31), 'pdf_table_tb_gridlines'=>array(0,31), 'pdf_table_gd_gridlines'=>array(0,31),
-    'pdf_table_tb_width'=>array(0,100), 'pdf_table_md_width'=>array(0,100), 'pdf_table_gd_width'=>array(0,100),
-    'pdf_lmo_pdf_Rectangle_Width'=>array(0,300), 'pdf_lmo_pdf_Distance_Side_Edge'=>array(0,300), 'pdf_lmo_pdf_Distance_Lower_Edge'=>array(0,300),
-    'pdf_table_md_fontsize'=>array(0,72), 'pdf_table_md_tfontsize'=>array(0,72), 'pdf_table_tb_fontsize'=>array(0,72), 'pdf_table_tb_tfontsize'=>array(0,72),
-    'pdf_table_gd_fontsize'=>array(0,72), 'pdf_table_gd_tfontsize'=>array(0,72), 'pdf_tp_port_fontsize'=>array(0,72), 'pdf_tp_port_tfontsize'=>array(0,72),
-    'pdf_tp_land_fontsize'=>array(0,72), 'pdf_tp_land_tfontsize'=>array(0,72),
-    'pdf_iconsize_md'=>array(0,200), 'pdf_iconsize_tb'=>array(0,200), 'pdf_iconsize_gd'=>array(0,200), 'pdf_iconsize_tp_port'=>array(0,200), 'pdf_iconsize_tp_land'=>array(0,200),
-    'pdf_tp_port_Datum'=>array(0,600), 'pdf_tp_port_Zeit'=>array(0,600), 'pdf_tp_port_Team'=>array(0,600), 'pdf_tp_port_Result'=>array(0,600),
-    'pdf_tp_land_Datum'=>array(0,600), 'pdf_tp_land_Zeit'=>array(0,600), 'pdf_tp_land_Team'=>array(0,600), 'pdf_tp_land_Result'=>array(0,600));
-  foreach ($pdf_int_ranges as $pdf_name => $pdf_range) {
-    if (isset(${$pdf_name})) {
-      ${$pdf_name}=(string)max($pdf_range[0], min($pdf_range[1], (int)${$pdf_name}));
+$pdfMessage='';
+$pdfAction=(string)($_POST['pdf_action'] ?? '');
+
+if ($pdfAction === 'save' || $pdfAction === 'defaults') {
+  if ($pdfAction === 'defaults') {
+    $pdfValues=array();
+    foreach ($pdfFields as $pdfKey=>$pdfField) {
+      if ($pdfField['type'] === 'color') {
+        $pdfColor=pdfAdmHexToColor($pdfField['default']);
+        foreach ($pdfField['keys'] as $pdfIndex=>$pdfColorKey) {
+          $pdfValues[$pdfColorKey]=$pdfColor[$pdfIndex];
+        }
+      } else {
+        $pdfValues[$pdfKey]=(string)$pdfField['default'];
+      }
     }
+    $pdfErrors=array();
+  } else {
+    [$pdfValues, $pdfErrors]=pdfAdmCheck($_POST, $pdfFields, $pdfCurrent);
   }
-  foreach (array('pdf_TextColorRed', 'pdf_TextColorGreen', 'pdf_TextColorBlue', 'pdf_RectangleColorRed', 'pdf_RectangleColorGreen', 'pdf_RectangleColorBlue') as $pdf_name) {
-    if (isset(${$pdf_name})) {  //colour values are fractions from 0.0 to 1.0
-      ${$pdf_name}=number_format(max(0, min(1, (float)str_replace(',', '.', (string)${$pdf_name}))), 1, '.', '');
+  if ($pdfErrors === array()) {
+    foreach ($pdfValues as $pdfKey=>$pdfValue) {
+      ${'pdf_'.$pdfKey}=$pdfValue;  //the LMO core writes these variables to cfg.txt
+      $pdfCurrent[$pdfKey]=$pdfValue;
+      $cfgarray['pdf'][$pdfKey]=$pdfValue;
     }
+    require(PATH_TO_LMO."/lmo-savecfg.php");
+  } else {
+    $pdfMessage='<span style="color:red">'.htmlspecialchars(pdfAdmText('p:303'), ENT_QUOTES, 'UTF-8').': '.htmlspecialchars(implode('; ', $pdfErrors), ENT_QUOTES, 'UTF-8').'</span>';
   }
-  $pdf_flags=array('pdf_lmo_pdf_design', 'pdf_lmo_show_pdfimg', 'pdf_lmo_show_rectangle', 'pdf_lmo_pdf_matchday_icon', 'pdf_lmo_pdf_table_icon', 'pdf_lmo_pdf_nmatchday_icon',
-    'pdf_lmo_pdf_schedule_icon', 'pdf_lmo_show_gameday', 'pdf_lmo_show_table', 'pdf_lmo_show_nextgameday', 'pdf_lmo_pdf_format',
-    'pdf_lmo_pdf_teamfett', 'pdf_lmo_pdf_anzeige', 'pdf_lmo_pdf_serie', 'pdf_lmo_pdf_teamplanicon');
-  foreach ($pdf_flags as $pdf_name) {
-    if (isset(${$pdf_name})) {
-      ${$pdf_name}=((string)${$pdf_name} === '1') ? '1' : '0';
-    }
-  }
-  if (isset($pdf_lmo_pdf_teamnamen)) {  //0, 1 or 2
-    $pdf_lmo_pdf_teamnamen=in_array((string)$pdf_lmo_pdf_teamnamen, array('0', '1', '2'), true) ? (string)$pdf_lmo_pdf_teamnamen : '0';
-  }
-  foreach (array('pdf_lmo_pdf_homepage', 'pdf_lmo_pdf_bild') as $pdf_name) {  //no line breaks or quotes in text values
-    if (isset(${$pdf_name})) {
-      ${$pdf_name}=trim(mb_substr(preg_replace('/[\x00-\x1F\x7F"]/u', '', (string)${$pdf_name}), 0, 80, 'UTF-8'));
-    }
-  }
-  if (isset($pdf_lmo_pdf_font) && !preg_match('/^[A-Za-z0-9_\-]+\.afm$/', (string)$pdf_lmo_pdf_font)) {
-    $pdf_lmo_pdf_font='Helvetica.afm';
-  }
-  require(PATH_TO_LMO."/lmo-savecfg.php");
 }
 
+$pdfModern=(string)($pdfCurrent['lmo_pdf_design'] ?? '1') !== '0';
+$pdfUrl=htmlspecialchars($_SERVER['PHP_SELF']).'?action=admin&amp;todo=pdfoptions';
+
+//leagues for the test output
+$pdfLeagues=array();
+foreach (scandir(PATH_TO_LMO.'/'.$dirliga) ?: array() as $pdfEntry) {
+  if (preg_match('/\.l98$/', $pdfEntry)) {
+    $pdfLeagues[]=$pdfEntry;
+  }
+}
 ?>
-<script src="<?php echo URL_TO_JSDIR?>/colorpicker.js" type="text/javascript"></script>
+<style>
+.pdfadm { max-width: 760px; margin: 0 auto; text-align: left; }
+.pdfadm h3 { margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #999; }
+.pdfadm td { padding: 4px 8px; vertical-align: top; }
+.pdfadm td.pdfadm-label { text-align: right; white-space: nowrap; width: 38%; }
+.pdfadm .pdfadm-note { color: #666; font-size: 90%; }
+.pdfadm .pdfadm-buttons { margin: 18px 0; text-align: center; }
+.pdfadm.pdfadm-modern .pdfadm-classic { display: none; }
+</style>
 <table class="lmoSubmenu" width="100%" cellspacing="0" cellpadding="0" border="0">
   <tr>
-    <td align="center"><?php echo $text['pdf'][201]?></td>
+    <td align="center"><?php echo pdfAdmText('p:201'); ?></td>
   </tr>
 </table>
 <table class="lmoMiddle" cellspacing="0" cellpadding="0" border="0">
   <tr>
-    <td align="center" colspan="2"><h1><?php echo $text[432] ?></h1></td>
+    <td align="center"><h1><?php echo $text[432]; ?></h1></td>
   </tr>
   <tr>
-    <td valign="top" align="left">
-      <table class="lmoMenu" cellspacing="0" cellpadding="0" border="0">
-        <tr><td align="right"><?php if ($show==0) {echo $text['pdf'][203]?><?php }else{?><a href="<?php echo $_SERVER['PHP_SELF']."?action=admin&amp;todo=pdfoptions&amp;show=0";?>"><?php echo $text['pdf'][203];?></a><?php }?></td></tr>
-        <tr><td align="right"><?php if ($show==1) {echo $text['pdf'][15]." ".$text['pdf'][204]?><?php }else{?><a href="<?php echo $_SERVER['PHP_SELF']."?action=admin&amp;todo=pdfoptions&amp;show=1";?>"><?php echo $text['pdf'][15]." ".$text['pdf'][204];?></a><?php }?></td></tr>
-        <tr><td align="right"><?php if ($show==2) {echo $text['pdf'][15]." ".$text['pdf'][107]?><?php }else{?><a href="<?php echo $_SERVER['PHP_SELF']."?action=admin&amp;todo=pdfoptions&amp;show=2";?>"><?php echo $text['pdf'][15]." ".$text['pdf'][107];?></a><?php }?></td></tr>
-        <tr><td align="right"><?php if ($show==3) {echo $text['pdf'][206]?><?php }else{?><a href="<?php echo $_SERVER['PHP_SELF']."?action=admin&amp;todo=pdfoptions&amp;show=3";?>"><?php echo $text['pdf'][206];?></a><?php }?></td></tr>
-        <tr><td align="right"><a target="_blank" href='<?php echo URL_TO_LMO."/help/Deutsch/addons/readme.php' title='".$text['pdf'][199]."'>".$text[312] ?></td></tr>
-      </table>
-    </td>
-    <td align="left" valign="top">
-      <form name="lmoedit" action="<?php echo $_SERVER['PHP_SELF']?>" method="post" onSubmit="return chklmopass()">
+    <td align="center">
+<?php if ($pdfMessage !== '') { ?>
+      <p><?php echo $pdfMessage; ?></p>
+<?php } ?>
+      <form name="lmoedit" action="<?php echo $_SERVER['PHP_SELF']; ?>" method="post" onSubmit="return chklmopass()">
         <input type="hidden" name="action" value="admin">
         <input type="hidden" name="todo" value="pdfoptions">
-        <input type="hidden" name="save" value="1">
-        <input type="hidden" name="show" value="<?php echo $show?>">
-        <table class="lmoInner" cellspacing="0" cellpadding="0" border="0">
-<?php if ($show==0) {?>
-          <script type="text/javascript">
-          $(function () {
-            var fileName = "<?php echo URL_TO_LMO?>/addon/pdf/lmo-color_help.php";
-            $("#ColorHelpShow").click(function () {
-              $("#dialog").dialog({
-                modal: true,
-                title: "<?php echo $text['pdf'][232];?>",
-                width: 850,
-                height: 600,
-                open: function () {
-                  var object = "<object data=\"{FileName}\" type=\"application/pdf\" width=\"100%\" height=\"600px\">";
-                  object += "If you are unable to view file, you can download from <a href = \"{FileName}\">here</a>";
-                  object += " or download <a target = \"_blank\" href = \"https://get.adobe.com/reader/\">Adobe PDF Reader</a> to view the file.";
-                  object += "</object>"; object = object.replace(/{FileName}/g, fileName); $("#dialog").html(object);
-                }
-              });
-            });
-          });
-          </script>
-          <tr>
-            <th colspan="3"><?php echo $text['pdf'][203] ?></th>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][294]?>"><?php echo $text['pdf'][293];?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_design" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_design=='1') echo " checked";?>> <?php echo $text['pdf'][295]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_design" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_design!='1') echo " checked";?>> <?php echo $text['pdf'][296]?></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][212]?>"><?php echo $text['pdf'][211];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_lmo_pdf_homepage" size="20" maxlength="80" value="<?php echo $pdf_lmo_pdf_homepage;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][198].": ".$text['pdf'][227]?>"><?php echo $text[442];?></acronym></td>
-            <td class="nobr" colspan="2">
-              <select class="lmo-formular-input" type="text" title="<?php echo $text['pdf'][228];?>: <?php echo $text['pdf'][231];?>" name="xpdf_TextColorRed" size="1" maxlength="3" value="<?php echo $pdf_TextColorRed;?>" onChange="dolmoedit()"><?php for($number_text1=0.0; $number_text1 <= 1.0; $number_text1=$number_text1+0.1) { ?><option value="<?php echo number_format($number_text1, 1); ?>"<?php if ($pdf_TextColorRed==(number_format($number_text1, 1))) echo " selected";?>><?php echo number_format($number_text1, 1); ?></option><?php } ?></select>
-              <select class="lmo-formular-input" type="text" title="<?php echo $text['pdf'][229];?>: <?php echo $text['pdf'][231];?>" name="xpdf_TextColorGreen" size="1" maxlength="3" value="<?php echo $pdf_TextColorGreen;?>" onChange="dolmoedit()"><?php for($number_text2=0.0; $number_text2 <= 1.0; $number_text2=$number_text2+0.1) { ?><option value="<?php echo number_format($number_text2, 1); ?>"<?php if ($pdf_TextColorGreen==(number_format($number_text2, 1))) echo " selected";?>><?php echo number_format($number_text2, 1); ?></option><?php } ?></select>
-              <select class="lmo-formular-input" type="text" title="<?php echo $text['pdf'][230];?>: <?php echo $text['pdf'][231];?>" name="xpdf_TextColorBlue" size="1" maxlength="3" value="<?php echo $pdf_TextColorBlue;?>" onChange="dolmoedit()"><?php for($number_text3=0.0; $number_text3 <= 1.0; $number_text3=$number_text3+0.1) { ?><option value="<?php echo number_format($number_text3, 1); ?>"<?php if ($pdf_TextColorBlue==(number_format($number_text3, 1))) echo " selected";?>><?php echo number_format($number_text3, 1); ?></option><?php } ?></select>
-            </td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><?php echo $text['pdf'][232];?></td>
-            <td>
-              <input id="ColorHelpShow" type="button" class="custom-btn btn-pdf1" value="<?php echo $text['pdf'][234]?>" />
-              <div id="dialog" style="display: none"></div>
-            </td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][210]?>"><?php echo $text['pdf'][209];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_lmo_pdf_bild" size="20" maxlength="80" value="<?php echo $pdf_lmo_pdf_bild;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][111]?>"><?php echo $text['pdf'][209]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_show_pdfimg" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_show_pdfimg=='1') echo " checked";?>> <?php echo $text['pdf'][263]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_show_pdfimg" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_show_pdfimg=='0') echo " checked";?>> <?php echo $text['pdf'][264]?></td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][237]?>"><?php echo $text['pdf'][236];?></acronym></td>
-            <td class="nobr" colspan="2"><?php $font_folder = PATH_TO_ADDONDIR."/classlib/classes/pdf/fonts/"; $all_font = scandir($font_folder); ?>
-              <select class="lmo-formular-input" type="text" title="<?php echo $text['pdf'][237];?>" name="xpdf_lmo_pdf_font" value="<?php echo $pdf_lmo_pdf_font;?>" onChange="dolmoedit()"><?php
-              foreach ($all_font as $font) {
-                $fontinfo = pathinfo($font_folder."/".$font);
-                if ($font != "." && $font != ".." && $fontinfo['extension'] != "fonts") { ?>
-                <option value="<?php echo $fontinfo['basename']; ?>"<?php if ($pdf_lmo_pdf_font==($fontinfo['basename'])) echo " selected";?>><?php echo $fontinfo['filename']; ?></option><?php
-                };
-              };?></select>
-            </td>
-          </tr>
-          <tr>
-            <th colspan="3"><?php echo $text['pdf'][219] ?></th>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][113]?>"><?php echo $text['pdf'][112]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_show_rectangle" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_show_rectangle=='1') echo " checked";?>> <?php echo $text['pdf'][263]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_show_rectangle" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_show_rectangle=='0') echo " checked";?>> <?php echo $text['pdf'][264]?></td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][227]?>"><?php echo $text['pdf'][226];?></acronym></td>
-            <td class="nobr" colspan="2">
-              <select class="lmo-formular-input" type="text" title="<?php echo $text['pdf'][228];?>: <?php echo $text['pdf'][231];?>" name="xpdf_RectangleColorRed" size="1" maxlength="3" value="<?php echo $pdf_RectangleColorRed;?>" onChange="dolmoedit()"><?php for($number1=0.0; $number1 <= 1.0; $number1=$number1+0.1) { ?><option value="<?php echo number_format($number1, 1); ?>"<?php if ($pdf_RectangleColorRed==(number_format($number1, 1))) echo " selected";?>><?php echo number_format($number1, 1); ?></option><?php } ?></select>
-              <select class="lmo-formular-input" type="text" title="<?php echo $text['pdf'][229];?>: <?php echo $text['pdf'][231];?>" name="xpdf_RectangleColorGreen" size="1" maxlength="3" value="<?php echo $pdf_RectangleColorGreen;?>" onChange="dolmoedit()"><?php for($number2=0.0; $number2 <= 1.0; $number2=$number2+0.1) { ?><option value="<?php echo number_format($number2, 1); ?>"<?php if ($pdf_RectangleColorGreen==(number_format($number2, 1))) echo " selected";?>><?php echo number_format($number2, 1); ?></option><?php } ?></select>
-              <select class="lmo-formular-input" type="text" title="<?php echo $text['pdf'][230];?>: <?php echo $text['pdf'][231];?>" name="xpdf_RectangleColorBlue" size="1" maxlength="3" value="<?php echo $pdf_RectangleColorBlue;?>" onChange="dolmoedit()"><?php for($number3=0.0; $number3 <= 1.0; $number3=$number3+0.1) { ?><option value="<?php echo number_format($number3, 1); ?>"<?php if ($pdf_RectangleColorBlue==(number_format($number3, 1))) echo " selected";?>><?php echo number_format($number3, 1); ?></option><?php } ?></select>
-            </td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][221]?>"><?php echo $text['pdf'][220];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_lmo_pdf_Rectangle_Width" size="5" maxlength="10" value="<?php echo $pdf_lmo_pdf_Rectangle_Width;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][223]?>"><?php echo $text['pdf'][222];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_lmo_pdf_Distance_Side_Edge" size="5" maxlength="10" value="<?php echo $pdf_lmo_pdf_Distance_Side_Edge;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][225]?>"><?php echo $text['pdf'][224];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_lmo_pdf_Distance_Lower_Edge" size="5" maxlength="10" value="<?php echo $pdf_lmo_pdf_Distance_Lower_Edge;?>" onChange="dolmoedit()"></td>
-          </tr>
-<?php } elseif ($show==1) {?>
-          <script type="text/javascript">
-          $(function () {
-            $("#ExampleMatchdayShow").click(function () {
-              var fileName_matchday = "<?php echo URL_TO_LMO?>/addon/pdf/pdf-select_matchdayformat.php";
-              $("#dialog").dialog({
-                modal: true,
-                title: "<?php echo $text['pdf'][273];?>",
-                width: 850,
-                height: 600,
-                open: function () {
-                  var object = "<object data=\"{FileName}\" type=\"application/pdf\" width=\"100%\" height=\"600px\">";
-                  object += "If you are unable to view file, you can download from <a href = \"{FileName}\">here</a>";
-                  object += " or download <a target = \"_blank\" href = \"https://get.adobe.com/reader/\">Adobe PDF Reader</a> to view the file.";
-                  object += "</object>"; object = object.replace(/{FileName}/g, fileName_matchday); $("#dialog").html(object);
-                }
-              });
-            });
-            $("#ExampleTableShow").click(function () {
-              var fileName_table = "<?php echo URL_TO_LMO?>/addon/pdf/pdf-select_tableformat.php";
-              $("#dialog").dialog({
-                modal: true,
-                title: "<?php echo $text['pdf'][271];?>",
-                width: 850,
-                height: 600,
-                open: function () {
-                  var object = "<object data=\"{FileName}\" type=\"application/pdf\" width=\"100%\" height=\"600px\">";
-                  object += "If you are unable to view file, you can download from <a href = \"{FileName}\">here</a>";
-                  object += " or download <a target = \"_blank\" href = \"https://get.adobe.com/reader/\">Adobe PDF Reader</a> to view the file.";
-                  object += "</object>"; object = object.replace(/{FileName}/g, fileName_table); $("#dialog").html(object);
-                }
-              });
-            });
-          });
-          </script>
-          <tr>
-            <th colspan="3"><?php echo $text['pdf'][15]." ".$text['pdf'][204] ?></th>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][262]?>"><?php echo $text['pdf'][265]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_matchday_icon" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_matchday_icon=='1') echo " checked";?>> <?php echo $text['pdf'][263]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_matchday_icon" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_matchday_icon=='0') echo " checked";?>> <?php echo $text['pdf'][264]?></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][262]?>"><?php echo $text['pdf'][266]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_table_icon" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_table_icon=='1') echo " checked";?>> <?php echo $text['pdf'][263]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_table_icon" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_table_icon=='0') echo " checked";?>> <?php echo $text['pdf'][264]?></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][262]?>"><?php echo $text['pdf'][267]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_nmatchday_icon" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_nmatchday_icon=='1') echo " checked";?>> <?php echo $text['pdf'][263]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_nmatchday_icon" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_nmatchday_icon=='0') echo " checked";?>> <?php echo $text['pdf'][264]?></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][272]?>"><?php echo $text[16].": ".$text['pdf'][108]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_show_gameday" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_show_gameday=='1') echo " checked";?>> <?php echo $text['pdf'][263]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_show_gameday" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_show_gameday=='0') echo " checked";?>> <?php echo $text['pdf'][264]?></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][272]?>"><?php echo $text[16].": ".$text['pdf'][109]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_show_table" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_show_table=='1') echo " checked";?>> <?php echo $text['pdf'][263]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_show_table" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_show_table=='0') echo " checked";?>> <?php echo $text['pdf'][264]?></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][272]?>"><?php echo $text[16].": ".$text['pdf'][110]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_show_nextgameday" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_show_nextgameday=='1') echo " checked";?>> <?php echo $text['pdf'][263]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_show_nextgameday" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_show_nextgameday=='0') echo " checked";?>> <?php echo $text['pdf'][264]?></td>
-          </tr>
-          <tr>
-            <th colspan="3"><?php echo $text['pdf'][200].": ".$text['pdf'][273] ?></th>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text[438]?>"><?php echo $text[437].": ".$text[537]." ".$text[16];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_table_md_tfontsize" size="1" maxlength="2" value="<?php echo $pdf_table_md_tfontsize;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text[438]?>"><?php echo $text[437].": ".$text['pdf'][275];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_table_md_fontsize" size="1" maxlength="2" value="<?php echo $pdf_table_md_fontsize;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][277]?>"><?php echo $text['pdf'][276];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_iconsize_md" size="1" maxlength="2" value="<?php echo $pdf_iconsize_md;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][269]?>"><?php echo $text['pdf'][268].": ".$text['pdf'][108]."/".$text['pdf'][110];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_table_md_width" size="1" maxlength="3" value="<?php echo $pdf_table_md_width;?>" onChange="dolmoedit()"> %</td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][284]." ".$text['pdf'][273]?>"><?php echo $text['pdf'][283].": ".$text['pdf'][279];?></acronym></td>
-            <td class="nobr" colspan="2">
-              <select class="lmo-formular-input" type="text" title="<?php echo $text['pdf'][281];?>: <?php echo $text['pdf'][291];?>" name="xpdf_table_md_gridlines" size="1" maxlength="2" value="<?php echo $pdf_table_md_gridlines;?>" onChange="dolmoedit()"><?php for($number_gridline=0; $number_gridline <= 31; $number_gridline=$number_gridline+1) { ?><option value="<?php echo $number_gridline; ?>"<?php if ($pdf_table_md_gridlines==$number_gridline) echo " selected";?>><?php echo $number_gridline; ?></option><?php } ?></select>
-            </td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><?php echo $text['pdf'][281]." ".$text['pdf'][283];?></td>
-            <td>
-              <input id="ExampleMatchdayShow" type="button" class="custom-btn btn-pdf1" value="<?php echo $text['pdf'][282]?>" />
-              <div id="dialog" style="display: none"></div>
-            </td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <th colspan="3"><?php echo $text['pdf'][200].": ".$text['pdf'][271] ?></th>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text[438]?>"><?php echo $text[437].": ".$text[537]." ".$text[16];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_table_tb_tfontsize" size="1" maxlength="2" value="<?php echo $pdf_table_tb_tfontsize;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text[438]?>"><?php echo $text[437].": ".$text['pdf'][275];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_table_tb_fontsize" size="1" maxlength="2" value="<?php echo $pdf_table_tb_fontsize;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][277]?>"><?php echo $text['pdf'][276];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_iconsize_tb" size="1" maxlength="2" value="<?php echo $pdf_iconsize_tb;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][270]?>"><?php echo $text['pdf'][268].": ".$text['pdf'][271];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_table_tb_width" size="1" maxlength="3" value="<?php echo $pdf_table_tb_width;?>" onChange="dolmoedit()"> %</td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][284]." ".$text['pdf'][271]?>"><?php echo $text['pdf'][283].": ".$text['pdf'][279];?></acronym></td>
-            <td class="nobr" colspan="2">
-              <select class="lmo-formular-input" type="text" title="<?php echo $text['pdf'][281];?>: <?php echo $text['pdf'][291];?>" name="xpdf_table_tb_gridlines" size="1" maxlength="2" value="<?php echo $pdf_table_tb_gridlines;?>" onChange="dolmoedit()"><?php for($number_gridline=0; $number_gridline <= 31; $number_gridline=$number_gridline+1) { ?><option value="<?php echo $number_gridline; ?>"<?php if ($pdf_table_tb_gridlines==$number_gridline) echo " selected";?>><?php echo $number_gridline; ?></option><?php } ?></select>
-            </td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><?php echo $text['pdf'][281]." ".$text['pdf'][283];?></td>
-            <td>
-              <input id="ExampleTableShow" type="button" class="custom-btn btn-pdf1" value="<?php echo $text['pdf'][282]?>" />
-              <div id="dialog" style="display: none"></div>
-            </td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td width="20">&nbsp;</td>
-          </tr>
-<?php } elseif ($show==2) {?>
-          <script type="text/javascript">
-          $(function () {
-            $("#ExampleMatchdayShow").click(function () {
-              var fileName_matchday = "<?php echo URL_TO_LMO?>/addon/pdf/pdf-select_matchdayformat.php";
-              $("#dialog").dialog({
-                modal: true,
-                title: "<?php echo $text['pdf'][273];?>",
-                width: 850,
-                height: 600,
-                open: function () {
-                  var object = "<object data=\"{FileName}\" type=\"application/pdf\" width=\"100%\" height=\"600px\">";
-                  object += "If you are unable to view file, you can download from <a href = \"{FileName}\">here</a>";
-                  object += " or download <a target = \"_blank\" href = \"https://get.adobe.com/reader/\">Adobe PDF Reader</a> to view the file.";
-                  object += "</object>"; object = object.replace(/{FileName}/g, fileName_matchday); $("#dialog").html(object);
-                }
-              });
-            });
-          });
-          </script>
-          <tr>
-            <th colspan="3"><?php echo $text['pdf'][15]." ".$text['pdf'][107] ?></th>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text[438]?>"><?php echo $text[437].": ".$text[537]." ".$text[16];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_table_gd_tfontsize" size="1" maxlength="2" value="<?php echo $pdf_table_gd_tfontsize;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text[438]?>"><?php echo $text[437].": ".$text['pdf'][275];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_table_gd_fontsize" size="1" maxlength="2" value="<?php echo $pdf_table_gd_fontsize;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][262]?>"><?php echo $text['pdf'][265]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_schedule_icon" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_schedule_icon=='1') echo " checked";?>> <?php echo $text['pdf'][263]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_schedule_icon" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_schedule_icon=='0') echo " checked";?>> <?php echo $text['pdf'][264]?></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][277]?>"><?php echo $text['pdf'][276];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_iconsize_gd" size="1" maxlength="2" value="<?php echo $pdf_iconsize_gd;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][285]?>"><?php echo $text['pdf'][268].": ".$text['pdf'][104];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_table_gd_width" size="1" maxlength="3" value="<?php echo $pdf_table_gd_width;?>" onChange="dolmoedit()"> %</td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][284]." ".$text['pdf'][104]?>"><?php echo $text['pdf'][283].": ".$text['pdf'][279];?></acronym></td>
-            <td class="nobr" colspan="2">
-              <select class="lmo-formular-input" type="text" title="<?php echo $text['pdf'][281];?>: <?php echo $text['pdf'][291];?>" name="xpdf_table_gd_gridlines" size="1" maxlength="2" value="<?php echo $pdf_table_gd_gridlines;?>" onChange="dolmoedit()"><?php for($number_gridline=0; $number_gridline <= 31; $number_gridline=$number_gridline+1) { ?><option value="<?php echo $number_gridline; ?>"<?php if ($pdf_table_gd_gridlines==$number_gridline) echo " selected";?>><?php echo $number_gridline; ?></option><?php } ?></select>
-            </td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><?php echo $text['pdf'][281]." ".$text['pdf'][283];?></td>
-            <td>
-              <input id="ExampleMatchdayShow" type="button" class="custom-btn btn-pdf1" value="<?php echo $text['pdf'][282]?>" />
-              <div id="dialog" style="display: none"></div>
-            </td>
-          </tr>
-          <tr>
-            <td colspan="3"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td width="20">&nbsp;</td>
-          </tr>
-<?php } elseif ($show==3) {?>
-          <tr>
-            <th colspan="3"><?php echo $text['pdf'][206] ?></th>
-          </tr>
-          <tr>
-            <td class="nobr" align="right" rowspan="2"><acronym title="<?php echo $text['pdf'][241]?>"><?php echo $text['pdf'][238]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_format" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_format=='1') echo " checked";?>> <?php echo $text['pdf'][239]?></td>
-          </tr>
-          <tr>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_format" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_format=='0') echo " checked";?>> <?php echo $text['pdf'][240]?></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][243]?>"><?php echo $text['pdf'][242]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_teamfett" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_teamfett=='1') echo " checked";?>> <?php echo $text['pdf'][244]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_teamfett" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_teamfett=='0') echo " checked";?>> <?php echo $text['pdf'][245]?></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][247]?>"><?php echo $text['pdf'][246]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_teamnamen" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_teamnamen=='0') echo " checked";?>> <?php echo $text['pdf'][248]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_teamnamen" onClick="dolmoedit()" value="2"<?php if ($pdf_lmo_pdf_teamnamen=='2') echo " checked";?>> <?php echo $text['pdf'][249]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_teamnamen" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_teamnamen=='1') echo " checked";?>> <?php echo $text['pdf'][250]?></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][252]?>"><?php echo $text['pdf'][251]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_anzeige" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_anzeige=='1') echo " checked";?>> <?php echo $text['pdf'][253]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_anzeige" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_anzeige=='0') echo " checked";?>> <?php echo $text['pdf'][254]?></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][256]?>"><?php echo $text['pdf'][255]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_serie" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_serie=='0') echo " checked";?>> <acronym title="<?php echo $text['pdf'][259]?>"><?php echo $text['pdf'][257]?></acronym>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_serie" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_serie=='1') echo " checked";?>> <acronym title="<?php echo $text['pdf'][260]?>"><?php echo $text['pdf'][258]?></acronym></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][262]?>"><?php echo $text['pdf'][261]?></acronym></td>
-            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_teamplanicon" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_teamplanicon=='1') echo " checked";?>> <?php echo $text['pdf'][263]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_teamplanicon" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_teamplanicon=='0') echo " checked";?>> <?php echo $text['pdf'][264]?></td>
-          </tr>
-          <tr>
-            <th colspan="3"><?php echo $text['pdf'][200].": ".$text['pdf'][239] ?></th>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text[438]?>"><?php echo $text[437].": ".$text[537]." ".$text[16];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_port_tfontsize" size="1" maxlength="2" value="<?php echo $pdf_tp_port_tfontsize;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text[438]?>"><?php echo $text[437].": ".$text['pdf'][275];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_port_fontsize" size="1" maxlength="2" value="<?php echo $pdf_tp_port_fontsize;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][277]?>"><?php echo $text['pdf'][276];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_iconsize_tp_port" size="1" maxlength="2" value="<?php echo $pdf_iconsize_tp_port;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][286]?>"><?php echo $text['pdf'][274].": ".$text['pdf'][8];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_port_Datum" size="1" maxlength="2" value="<?php echo $pdf_tp_port_Datum;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][287]?>"><?php echo $text['pdf'][274].": ".$text[549];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_port_Zeit" size="1" maxlength="2" value="<?php echo $pdf_tp_port_Zeit;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][288]?>"><?php echo $text['pdf'][274].": ".$text[41]."/".$text['pdf'][6];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_port_Team" size="1" maxlength="3" value="<?php echo $pdf_tp_port_Team;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][289]?>"><?php echo $text['pdf'][274].": ".$text['pdf'][9];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_port_Result" size="1" maxlength="2" value="<?php echo $pdf_tp_port_Result;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <th colspan="3"><?php echo $text['pdf'][200].": ".$text['pdf'][240] ?></th>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text[438]?>"><?php echo $text[437].": ".$text[537]." ".$text[16];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_land_tfontsize" size="1" maxlength="2" value="<?php echo $pdf_tp_land_tfontsize;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text[438]?>"><?php echo $text[437].": ".$text['pdf'][275];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_land_fontsize" size="1" maxlength="2" value="<?php echo $pdf_tp_land_fontsize;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][277]?>"><?php echo $text['pdf'][276];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_iconsize_tp_land" size="1" maxlength="2" value="<?php echo $pdf_iconsize_tp_land;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][286]?>"><?php echo $text['pdf'][274].": ".$text['pdf'][8];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_land_Datum" size="1" maxlength="2" value="<?php echo $pdf_tp_land_Datum;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][287]?>"><?php echo $text['pdf'][274].": ".$text[549];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_land_Zeit" size="1" maxlength="2" value="<?php echo $pdf_tp_land_Zeit;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][288]?>"><?php echo $text['pdf'][274].": ".$text[41]."/".$text['pdf'][6];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_land_Team" size="1" maxlength="3" value="<?php echo $pdf_tp_land_Team;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td colspan="3" align="center"></td>
-          </tr>
-          <tr>
-            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][289]?>"><?php echo $text['pdf'][274].": ".$text['pdf'][9];?></acronym></td>
-            <td class="nobr" colspan="2"><input class="lmo-formular-input" type="text" name="xpdf_tp_land_Result" size="1" maxlength="2" value="<?php echo $pdf_tp_land_Result;?>" onChange="dolmoedit()"></td>
-          </tr>
-          <tr>
-            <td width="20" colspan="3">&nbsp;</td>
-          </tr><?php }?>
-          <tr>
-            <td colspan="3" align="center"><input title="<?php echo $text[114] ?>" class="custom-lmo lmo-formular-button" type="submit" name="best" value="<?php echo $text[188]?>"></td>
-          </tr>
-        </table>
+        <div class="pdfadm<?php echo $pdfModern ? ' pdfadm-modern' : ''; ?>" id="pdfadm">
+          <p class="pdfadm-note"><?php echo htmlspecialchars(pdfAdmText('p:304'), ENT_QUOTES, 'UTF-8'); ?></p>
+<?php
+$pdfSections=pdfAdmSections();
+$pdfLastSection='';
+foreach ($pdfFields as $pdfKey=>$pdfField) {
+  if ($pdfField['section'] !== $pdfLastSection) {
+    if ($pdfLastSection !== '') {
+      echo "          </table>\n";
+    }
+    $pdfLastSection=$pdfField['section'];
+    echo '          <h3>'.htmlspecialchars(pdfAdmLabel($pdfSections[$pdfLastSection]), ENT_QUOTES, 'UTF-8')."</h3>\n          <table width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\">\n";
+  }
+  $pdfColorValues=array();
+  if ($pdfField['type'] === 'color') {
+    foreach ($pdfField['keys'] as $pdfColorKey) {
+      $pdfColorValues[]=$pdfCurrent[$pdfColorKey] ?? '0';
+    }
+  }
+  $pdfValue=$pdfCurrent[$pdfKey] ?? $pdfField['default'];
+  echo '            <tr class="'.($pdfField['mode'] === 'classic' ? 'pdfadm-classic' : '').'">'
+    .'<td class="pdfadm-label"><acronym title="'.htmlspecialchars(pdfAdmText($pdfField['help']), ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars(pdfAdmLabel($pdfField['label']), ENT_QUOTES, 'UTF-8').'</acronym></td>'
+    .'<td>'.pdfAdmInput($pdfKey, $pdfField, $pdfValue, $pdfColorValues).'</td></tr>'."\n";
+}
+echo "          </table>\n";
+?>
+        </div>
+        <div class="pdfadm pdfadm-buttons">
+          <button type="submit" name="pdf_action" value="save"><?php echo htmlspecialchars(pdfAdmText('p:305'), ENT_QUOTES, 'UTF-8'); ?></button>
+          <button type="submit" name="pdf_action" value="defaults" onclick="return confirm('<?php echo htmlspecialchars(addslashes(pdfAdmText('p:306')), ENT_QUOTES, 'UTF-8'); ?>');"><?php echo htmlspecialchars(pdfAdmText('p:307'), ENT_QUOTES, 'UTF-8'); ?></button>
+        </div>
       </form>
+<?php if ($pdfLeagues !== array()) { ?>
+      <div class="pdfadm" id="pdfadm-test">
+        <h3><?php echo htmlspecialchars(pdfAdmText('p:308'), ENT_QUOTES, 'UTF-8'); ?></h3>
+        <p class="pdfadm-note"><?php echo htmlspecialchars(pdfAdmText('p:309'), ENT_QUOTES, 'UTF-8'); ?></p>
+        <p>
+          <select id="pdfadm-liga" class="lmo-formular-input">
+<?php foreach ($pdfLeagues as $pdfLeague) { ?>
+            <option value="<?php echo htmlspecialchars($pdfLeague, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($pdfLeague, ENT_QUOTES, 'UTF-8'); ?></option>
+<?php } ?>
+          </select>
+          <a id="pdfadm-t1" target="_blank" href="#"><?php echo htmlspecialchars(pdfAdmText('p:310'), ENT_QUOTES, 'UTF-8'); ?></a> |
+          <a id="pdfadm-t2" target="_blank" href="#"><?php echo htmlspecialchars(pdfAdmText('p:104'), ENT_QUOTES, 'UTF-8'); ?></a> |
+          <a id="pdfadm-t3" target="_blank" href="#"><?php echo htmlspecialchars(pdfAdmText('p:206'), ENT_QUOTES, 'UTF-8'); ?></a>
+        </p>
+      </div>
+<?php } ?>
+      <p><a target="_blank" href="<?php echo URL_TO_LMO; ?>/help/Deutsch/addons/readme.php" title="<?php echo htmlspecialchars(pdfAdmText('p:199'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($text[312], ENT_QUOTES, 'UTF-8'); ?></a></p>
     </td>
   </tr>
 </table>
+<script type="text/javascript">
+(function () {
+  var box = document.getElementById('pdfadm');
+  var radios = document.getElementsByName('xpdf_lmo_pdf_design');
+  function design() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked) {
+        box.className = 'pdfadm' + (radios[i].value === '0' ? '' : ' pdfadm-modern');
+      }
+    }
+  }
+  for (var i = 0; i < radios.length; i++) {
+    radios[i].addEventListener('change', design);
+  }
+  var liga = document.getElementById('pdfadm-liga');
+  function links() {
+    if (!liga) { return; }
+    var base = '<?php echo URL_TO_LMO; ?>/addon/pdf/';
+    var file = encodeURIComponent(liga.value);
+    document.getElementById('pdfadm-t1').href = base + 'pdf-tabelle.php?file=' + file;
+    document.getElementById('pdfadm-t2').href = base + 'pdf-spielplan.php?file=' + file;
+    document.getElementById('pdfadm-t3').href = base + 'pdf-teamplan.php?file=' + file + '&selteam=1';
+  }
+  if (liga) {
+    liga.addEventListener('change', links);
+    links();
+  }
+}());
+</script>

@@ -26,6 +26,10 @@ Changelog
     (waagerechte Linien, helle Schattierung, Akzentfarbe aus der Farbe des Rechtecks). Die Seitenleisten entfallen, die Tabellen nutzen die volle Breite.
   - Mannschaften ohne Icon zeigen keinen Platzhalter mehr; die Spaltenbreiten des Teamplans passen sich dem Inhalt an.
   - Datei pdf-layout.php (gemeinsames Layout, Klasse PdfStyledTable).
+  - Admin-Seite neu aufgebaut: eine Seite statt vier Tabs, Felder aus einer Tabelle erzeugt und geprüft, Fehlermeldung bei ungültigen Angaben,
+    Farbfelder statt je drei Auswahllisten, Linien der Tabellen als Kontrollkästchen, beim modernen Design nur die wirksamen Einstellungen,
+    Schaltfläche "Standardwerte" und Links zur Testausgabe einer Liga. Die Schlüssel der cfg.txt sind unverändert.
+    Entfernt (nicht mehr benötigt): lmo-color_help.php, Colorhelp.pdf, Farbhilfe.pdf, pdf-select_matchdayformat.php, pdf-select_tableformat.php.
   - Fehlerbehandlung: ungültige oder fehlende Liga im URL-Parameter file führt zu einer Fehlerseite (HTTP 400/404) statt zu einem PHP-Fehler.
     Die Parameter file, st und selteam werden geprüft (nur vorhandene .l98-Dateien, Zahlen als Zahlen).
   - KO-Ligen (ohne Mannschaften im Ligaformat) stürzen nicht mehr ab, sondern zeigen einen Hinweis (HTTP 501).

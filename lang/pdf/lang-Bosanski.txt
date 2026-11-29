@@ -122,3 +122,17 @@
 294=Modern: header and footer on every page, quiet tables. Classic: coloured side bars as before.
 295=Modern
 296=Classic
+297=In the modern design the colour is the accent colour (line below the header, table heading), in the classic design it is the colour of the side bars.
+298=Frame top and bottom
+299=Frame left and right
+300=Line below the heading
+301=Lines between the rows
+302=Lines between the columns
+303=Invalid value
+304=In the modern design only the settings for font, icons, colour and team plan apply. Side bars, table widths and lines apply to the classic design only and are hidden then.
+305=Save
+306=Reset all settings to the default values and save?
+307=Default values
+308=Test output
+309=Shows the PDF output with the saved settings. Please save first.
+310=Table and matchday

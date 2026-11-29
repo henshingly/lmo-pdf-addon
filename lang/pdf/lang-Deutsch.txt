@@ -127,3 +127,17 @@
 294=Modern: Kopf- und Fußzeile auf jeder Seite, ruhige Tabellen. Klassisch: farbige Seitenleisten wie bisher.
 295=Modern
 296=Klassisch
+297=Die Farbe wird im modernen Design als Akzentfarbe (Linie unter dem Kopf, Tabellenkopf) und im klassischen Design als Farbe der Seitenleisten verwendet.
+298=Rahmen oben und unten
+299=Rahmen links und rechts
+300=Linie unter der Kopfzeile
+301=Linien zwischen den Zeilen
+302=Linien zwischen den Spalten
+303=Ungültige Angabe
+304=Beim modernen Design gelten nur die Einstellungen zu Schrift, Icons, Farbe und Teamplan. Seitenleisten, Tabellenbreiten und Linien gelten nur für das klassische Design und sind dann ausgeblendet.
+305=Speichern
+306=Alle Einstellungen auf die Standardwerte zurücksetzen und speichern?
+307=Standardwerte
+308=Testausgabe
+309=Zeigt die PDF-Ausgabe mit den gespeicherten Einstellungen. Bitte zuerst speichern.
+310=Tabelle und Spieltag
