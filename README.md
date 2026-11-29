@@ -3,29 +3,53 @@
 
 Dieses PDF Addon Paket enthält den offiziellen GIT-Klon der R&OS PHP PDF-Klasse und 3 PDF Addons verschiedener Autoren
 1.  <a target="_blank" href="https://github.com/rospdf/pdf-php/">ROS PHP Pdf creation class</a> enthält die Source Dateien der PDF-Klasse
+	
+2. <a target="_blank" href="https://www.liga-manager-online.de/homepage/homepage/addons/pdf-spielplan.html/">PDF Spielplan von timme</a> enthält unter anderem die PDF Ausgabedateien pdf-spielplan.php und pdf-tabelle.php
 
-2. <a target="_blank" href="https://www.liga-manager-online.de/lmo/help/Deutsch/addons/pdf_spielplan.html">PDF Spielplan von timme</a> enthält unter anderem die PDF Ausgabedateien pdf-spielplan.php und pdf-tabelle.php
+3. <a target="_blank" href="https://www.liga-manager-online.de/homepage/homepage/addons/teamplan.html/">PDF Teamplan von plastic</a> enthält unter anderem die PDF Ausgabedatei pdf-teamplan.php
 
-3. <a target="_blank" href="https://www.liga-manager-online.de/homepage/homepage/addons/teamplan.html">PDF Teamplan von plastic</a> enthält unter anderem die PDF Ausgabedatei pdf-teamplan.php
-
-4. <a target="_blank" href="https://www.liga-manager-online.de/homepage/homepage/addons/teamvergleich.html">PDF Teamvergleich von plastic</a> enthält unter anderem die PDF Ausgabedatei stats_viewp.php
+4. <a target="_blank" href="https://www.liga-manager-online.de/homepage/homepage/addons/teamvergleich.html/">PDF Teamvergleich von plastic</a> enthält unter anderem die PDF Ausgabedatei stats_viewp.php
 
 Dieses Paket wurde von mir neu geschnürt um diverse festgestellte Bugs zu entfernen und die Möglichkeit der Sprachauswahl aller Dateien zu gewährleisten.
 Ich muss außerdem zugeben das ich nicht den originalen <a href="https://www.liga-manager-online.de/homepage/homepage/download/">LMO 4.0.2a</a>,
-Außerdem wurde noch die Verwendbarkeit der Addons unter PHP7 getestet. Bei mir lief es auch unter PHP Version 7.3.3.
-von der Webseite www.liga-manager-online.de, genommen habe. Sondern den LMO mit PHP7 Unterstützung von meiner Webseite.
-Also alle hier beschriebenen Einstellungen und Codeänderungen beziehen sich auf die <u>LMO_PHP7</u> Version.
+von der Webseite www.liga-manager-online.de, genommen habe. Sondern den LMO mit PHP8 Unterstützung aus meinem <a target="_blank" href="https://github.com/henshingly/lmo_php8">Repositories</a>.
+Außerdem wurde noch die Verwendbarkeit der Addons unter PHP8 getestet. Bei mir lief es auch unter PHP Version 8.2.4.
+Also alle hier beschriebenen Einstellungen und Codeänderungen beziehen sich auf die <u>LMO_PHP8</u> Version 4.2.0 oder höher (Mindestanforderung für die Installation dieses Addons).
 
 
 Changelog
 
+
+3.3.0
+  29.11.2026
+  - Neues PDF-Design (Option "Design der PDF-Ausgabe" in den globalen Einstellungen, Standard "Modern"; "Klassisch" liefert die bisherige Ausgabe):
+    Kopfzeile mit Logo und Liganame, Kopf- und Fußzeile auf jeder Seite mit Seitenzahl, Datum und Homepage, ruhige Tabellen
+    (waagerechte Linien, helle Schattierung, Akzentfarbe aus der Farbe des Rechtecks). Die Seitenleisten entfallen, die Tabellen nutzen die volle Breite.
+  - Mannschaften ohne Icon zeigen keinen Platzhalter mehr; die Spaltenbreiten des Teamplans passen sich dem Inhalt an.
+  - Datei pdf-layout.php (gemeinsames Layout, Klasse PdfStyledTable).
+  - Admin-Seite neu aufgebaut: eine Seite statt vier Tabs, Felder aus einer Tabelle erzeugt und geprüft, Fehlermeldung bei ungültigen Angaben,
+    Farbfelder statt je drei Auswahllisten, Linien der Tabellen als Kontrollkästchen, beim modernen Design nur die wirksamen Einstellungen,
+    Schaltfläche "Standardwerte" und Links zur Testausgabe einer Liga. Die Schlüssel der cfg.txt sind unverändert.
+    Entfernt (nicht mehr benötigt): lmo-color_help.php, Colorhelp.pdf, Farbhilfe.pdf, pdf-select_matchdayformat.php, pdf-select_tableformat.php.
+  - Fehlerbehandlung: ungültige oder fehlende Liga im URL-Parameter file führt zu einer Fehlerseite (HTTP 400/404) statt zu einem PHP-Fehler.
+    Die Parameter file, st und selteam werden geprüft (nur vorhandene .l98-Dateien, Zahlen als Zahlen).
+  - KO-Ligen (ohne Mannschaften im Ligaformat) stürzen nicht mehr ab, sondern zeigen einen Hinweis (HTTP 501).
+    Fehlende Mannschaften in einzelnen Partien und fehlender Key enableGameSort erzeugen keine PHP-Warnungen mehr.
+  - Admin-Optionen: alle Werte werden vor dem Speichern geprüft (Zahlenbereiche, Farben 0,0 bis 1,0, Schalter 0/1, Schriftdatei, Texte ohne Zeilenumbrüche).
+  - Die Einbettung der PDFs in den Ligaseiten kodiert die Parameter (rawurlencode); pdf-teamplan.php ist jetzt UTF-8.
+  - R&OS Klasse 0.12.67 jetzt wieder im Originalzustand (bisher abweichende Dateien), nur die include-Pfade verwenden __DIR__.
+    Die Dateien sind identisch mit dem Addon Teamvergleich (https://github.com/henshingly/lmo-teamvergleich).
+  - PDF-Klasse und CezTableImage werden in addon/pdf/ini.php geladen, da sie im LMO-Kern (classlib/ini.php) nicht mehr eingebunden werden
+    (Fehler "Class CezTableImage not found").
+  - Lizenz der R&OS Klasse (MIT) und der Schrift-Lizenz ergänzt, getestet mit PHP 8.3.
+
+3.2.0
+  30.11.2023
+  - Dateiupdate der R&OS Klasse von 0.12.49 -> 0.12.67
+
 3.1.0
   30.03.2021
-
-  - Dateiupdate der R&OS Klasse von 0.12.49 -> 0.12.63
-  - Ausgabe der PDF Dateien per bootstrap modal, die Installation dieses Updates setzt ein Update des LMO_ PHP7 voraus. Denn dort liegen die benötigten neuen und die umgeschriebenen Dateien vor.
-    Dadurch fällt die Einstellung im Adminmenü, unter "Globale Einstellungen", weg ob die Ausgabe im gleichen Tab (target='self') oder in einem neuen Tab (target='blank') erfolgen soll.
-    Außerdem wurde der Link zum Download des Adobe Readers entfernt.
+  - Dateiupdate der R&OS Klasse von 0.12.41 -> 0.12.49
 
 3.0.5
   17.03.2019
@@ -107,33 +131,24 @@ Diese befindet sich im Hauptverzeichnis Deines LMO's.
 1. Änderung
 Die Zeilen 206 - 210 sehen folgendermaßen aus.
 
-
-```php+HTML
     /*Viewer-Addon*/
     elseif($todo=="vieweroptions"){
       require(PATH_TO_ADDONDIR."/viewer/lmo-adminvieweroptions.php");
     }
     /*Viewer-Addon*/
-```
 
 <u>unter</u> die letzte Zeile
 "/*Viewer-Addon*/"
 fügst Du folgenden Code ein.
 
-
-```php+HTML
     /*PDF-Addon*/
     elseif($todo=="pdfoptions"){
       require(PATH_TO_ADDONDIR."/pdf/lmo-adminpdfoptions.inc.php");
     }
     /*PDF-Addon*/
-```
-
 
 danach sollte es so aussehen.
 
-
-```php+HTML
     /*Viewer-Addon*/
     elseif($todo=="vieweroptions"){
       require(PATH_TO_ADDONDIR."/viewer/lmo-adminvieweroptions.php");
@@ -144,59 +159,43 @@ danach sollte es so aussehen.
       require(PATH_TO_ADDONDIR."/pdf/lmo-adminpdfoptions.inc.php");
     }
     /*PDF-Addon*/
-```
 
-
+------------------------------------------------------------
 
 2. Änderung
 Nun zum nächsten Codeeinfügen. Es sind die Zeilen 150 - 152. Die sollten so aussehen.
 
-
-```php+HTML
     /*Viewer-Addon*/
     $viewer_addr_optionen = $_SERVER['PHP_SELF']."?action=admin&amp;todo=vieweroptions";
     /*Viewer-Addon*/
-```
-
 
 Darunter (<u>nach</u> "/*PDF-Addon*/") folgenden Code einfügen.
 
-
-```php+HTML
     /*PDF-Addon*/
     $pdf_addr_optionen = $_SERVER['PHP_SELF']."?action=admin&amp;todo=pdfoptions";
     /*PDF-Addon*/
-```
-
 
 der Codebereich sollte nun so aussehen.
 
-
-```php+HTML
     /*Viewer-Addon*/
     $viewer_addr_optionen = $_SERVER['PHP_SELF']."?action=admin&amp;todo=vieweroptions";
     /*Viewer-Addon*/
     /*PDF-Addon*/
     $pdf_addr_optionen = $_SERVER['PHP_SELF']."?action=admin&amp;todo=pdfoptions";
     /*PDF-Addon*/
-```
 
+------------------------------------------------------------
 
 3. Änderung
 kommen wir nun zum letzten einfügen von PHP Code in der lmo-admimain.php.
 Die Zeilen 104 - 106 sehen so aus.
 
-
-```php+HTML
     echo $text['viewer'][20];
   }
   /*Viewer-Addon*/
-```
 
 <u>darunter</u> nun den letzten Code einfügen. (wieder nach dem "/*Viewer-Addon*/")
 
-
-```php+HTML
   /*PDF-Addon*/
   echo "&nbsp;";
   if (($todo!="pdfoptions")){
@@ -205,13 +204,9 @@ Die Zeilen 104 - 106 sehen so aus.
     echo $text['pdf'][200];
   }
   /*PDF-Addon*/
-```
-
 
 der gesamte Codebereich sollte nun so aussehen.
 
-
-```php+HTML
     echo $text['viewer'][20];
   }
   /*Viewer-Addon*/
@@ -223,9 +218,6 @@ der gesamte Codebereich sollte nun so aussehen.
     echo $text['pdf'][200];
   }
   /*PDF-Addon*/
-```
-
-
 
 Das war es auch schon für diesen Teil mit den Änderungen im Code. Die oberen 3 Codeänderungen haben nun die Ansicht des Adminbereiches um einen neuen Menüpunkt erweitert.
 
@@ -249,36 +241,26 @@ Installation
 Diese befindet sich im Hauptverzeichnis Deines LMO's.
 Die Zeilen 244, 245 und 246 sehen folgendermaßen aus.
 
-
-```php+HTML
         $output_savehtml.=ob_get_contents();ob_end_clean();
   }
 }
-```
 
 <u>nach der ERSTEN schließenden Klammer</u> "}" (Zeile 245) fügst Du folgenden Code ein.
 
-
-```php+HTML
   // PDF ADDON BEGIN
   if (file_exists(PATH_TO_ADDONDIR.'/pdf/lmo-showmain2.inc.php'))
-  include(PATH_TO_ADDONDIR.'/pdf/lmo-showmain2.inc.php');
+    include(PATH_TO_ADDONDIR.'/pdf/lmo-showmain2.inc.php');
   // PDF ADDON END
-```
-
 
 danach sollte es so aussehen.
 
-
-```php+HTML
         $output_savehtml.=ob_get_contents();ob_end_clean();
   }
   // PDF ADDON BEGIN
   if (file_exists(PATH_TO_ADDONDIR.'/pdf/lmo-showmain2.inc.php'))
-  include(PATH_TO_ADDONDIR.'/pdf/lmo-showmain2.inc.php');
+    include(PATH_TO_ADDONDIR.'/pdf/lmo-showmain2.inc.php');
   // PDF ADDON END
 }
-```
 
 Das war es schon mit der Einbindung des PDF-Addon Spielplan
 
@@ -298,35 +280,26 @@ Installation
      - lmo-showprogram.php
 <u>nach die letzte Zeile</u> (Zeile 161)
 
-```php+HTML
 }?>
-```
-
 
 folgendes einfügen
 
-
-```php+HTML
 <?php
 // Teamplan ADDON BEGIN
 if (file_exists(PATH_TO_ADDONDIR.'/pdf/lmo-showprogram.inc.php'))
-include(PATH_TO_ADDONDIR.'/pdf/lmo-showprogram.inc.php');
+  include(PATH_TO_ADDONDIR.'/pdf/lmo-showprogram.inc.php');
 // Teamplan ADDON END
 ?>
-```
-
 
 danach sollte es so aussehen.
 
-
-```php+HTML
 }?>
 <?php
 // Teamplan ADDON BEGIN
 if (file_exists(PATH_TO_ADDONDIR.'/pdf/lmo-showprogram.inc.php'))
-include(PATH_TO_ADDONDIR.'/pdf/lmo-showprogram.inc.php');
+  include(PATH_TO_ADDONDIR.'/pdf/lmo-showprogram.inc.php');
 // Teamplan ADDON END
 ?>
-```
+
 
 Das war es schon mit der Einbindung des PDF-Addon Teamplan
