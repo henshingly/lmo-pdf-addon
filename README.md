@@ -41,6 +41,8 @@ Changelog
     Die Dateien sind identisch mit dem Addon Teamvergleich (https://github.com/henshingly/lmo-teamvergleich).
   - PDF-Klasse und CezTableImage werden in addon/pdf/ini.php geladen, da sie im LMO-Kern (classlib/ini.php) nicht mehr eingebunden werden
     (Fehler "Class CezTableImage not found").
+  - Fehler behoben: Die Schaltfläche für den Spieltag trug die Beschriftung des Ligaspielplans (jetzt "Spieltag als PDF-Dokument").
+  - Mindestanforderung LMO 4.2.0; an LMO-Dateien muss nichts mehr geändert werden. Hilfe (help/pdf_addon.txt, readme.pdf) überarbeitet.
   - Lizenz der R&OS Klasse (MIT) und der Schrift-Lizenz ergänzt, getestet mit PHP 8.3.
 
 3.2.0
