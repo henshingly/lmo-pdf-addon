@@ -43,9 +43,16 @@
   */
 
 require_once(PATH_TO_LMO."/lmo-admintest.php");
+if (!isset($cfgarray['pdf']['lmo_pdf_design'])) {  //new option: modern design is the default
+  $cfgarray['pdf']['lmo_pdf_design']='1';
+}
+if (!isset($pdf_lmo_pdf_design)) {
+  $pdf_lmo_pdf_design=$cfgarray['pdf']['lmo_pdf_design'];
+}
 isset($_REQUEST['show'])?$show=$_REQUEST['show']:$show=0;
 if(isset($_POST['save']) && $_POST['save']==1){
   if ($show==0) {
+    $pdf_lmo_pdf_design=               isset($_POST["xpdf_lmo_pdf_design"])?               $_POST["xpdf_lmo_pdf_design"]:               $pdf_lmo_pdf_design;
     $pdf_lmo_pdf_font=                 isset($_POST["xpdf_lmo_pdf_font"])?                 $_POST["xpdf_lmo_pdf_font"]:                 $pdf_lmo_pdf_font;
     $pdf_lmo_pdf_homepage=             isset($_POST["xpdf_lmo_pdf_homepage"])?             $_POST["xpdf_lmo_pdf_homepage"]:             $pdf_lmo_pdf_homepage;
     $pdf_lmo_pdf_bild=                 isset($_POST["xpdf_lmo_pdf_bild"])?                 $_POST["xpdf_lmo_pdf_bild"]:                 $pdf_lmo_pdf_bild;
@@ -127,7 +134,7 @@ if(isset($_POST['save']) && $_POST['save']==1){
       ${$pdf_name}=number_format(max(0, min(1, (float)str_replace(',', '.', (string)${$pdf_name}))), 1, '.', '');
     }
   }
-  $pdf_flags=array('pdf_lmo_show_pdfimg', 'pdf_lmo_show_rectangle', 'pdf_lmo_pdf_matchday_icon', 'pdf_lmo_pdf_table_icon', 'pdf_lmo_pdf_nmatchday_icon',
+  $pdf_flags=array('pdf_lmo_pdf_design', 'pdf_lmo_show_pdfimg', 'pdf_lmo_show_rectangle', 'pdf_lmo_pdf_matchday_icon', 'pdf_lmo_pdf_table_icon', 'pdf_lmo_pdf_nmatchday_icon',
     'pdf_lmo_pdf_schedule_icon', 'pdf_lmo_show_gameday', 'pdf_lmo_show_table', 'pdf_lmo_show_nextgameday', 'pdf_lmo_pdf_format',
     'pdf_lmo_pdf_teamfett', 'pdf_lmo_pdf_anzeige', 'pdf_lmo_pdf_serie', 'pdf_lmo_pdf_teamplanicon');
   foreach ($pdf_flags as $pdf_name) {
@@ -199,6 +206,10 @@ if(isset($_POST['save']) && $_POST['save']==1){
           </script>
           <tr>
             <th colspan="3"><?php echo $text['pdf'][203] ?></th>
+          </tr>
+          <tr>
+            <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][294]?>"><?php echo $text['pdf'][293];?></acronym></td>
+            <td class="nobr" colspan="2"><input type="radio" name="xpdf_lmo_pdf_design" onClick="dolmoedit()" value="1"<?php if ($pdf_lmo_pdf_design=='1') echo " checked";?>> <?php echo $text['pdf'][295]?>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;<input type="radio" name="xpdf_lmo_pdf_design" onClick="dolmoedit()" value="0"<?php if ($pdf_lmo_pdf_design!='1') echo " checked";?>> <?php echo $text['pdf'][296]?></td>
           </tr>
           <tr>
             <td class="nobr" align="right"><acronym title="<?php echo $text['pdf'][212]?>"><?php echo $text['pdf'][211];?></acronym></td>

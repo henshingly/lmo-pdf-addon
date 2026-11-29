@@ -1,0 +1,145 @@
+<?php
+/**
+ * PDF Addon for LMO 4: shared layout of the PDF output (modern design).
+ *
+ * The modern design is used unless "lmo_pdf_design=0" is set in config/pdf/cfg.txt (classic design).
+ * It replaces the coloured side bars by a header and a footer on every page and gives the tables
+ * a quiet look (horizontal lines, light shading). All other options of the admin page still apply.
+ *
+ * This file is part of PDF Addon for LMO 4 and licensed under the GPL, see ini.php.
+ */
+
+/**
+ * @return bool true if the modern design is active
+ */
+function pdfModern()
+{
+  global $cfgarray;
+  return (string)($cfgarray['pdf']['lmo_pdf_design'] ?? '1') !== '0';
+}
+
+/**
+ * Accent colour (the colour of the rectangle in the admin options) as array(r, g, b) with values from 0 to 1.
+ */
+function pdfAccent()
+{
+  global $RectangleColorRed, $RectangleColorGreen, $RectangleColorBlue;
+  $accent=array();
+  foreach (array($RectangleColorRed, $RectangleColorGreen, $RectangleColorBlue) as $value) {
+    $accent[]=max(0.0, min(1.0, (float)$value));
+  }
+  return $accent;
+}
+
+/**
+ * Returns the lighter tint of a colour (0 = the colour itself, 1 = white).
+ */
+function pdfTint(array $colour, $amount)
+{
+  return array_map(function ($value) use ($amount) {
+    return $value+(1-$value)*$amount;
+  }, $colour);
+}
+
+/**
+ * Draws header and footer (to be called while the object for all pages is open).
+ *
+ * @param object $pdf    the PDF object
+ * @param float  $width  page width
+ * @param float  $height page height
+ * @param string $title  league name
+ * @param string $credit text in the footer (left)
+ */
+function pdfFrame($pdf, $width, $height, $title, $credit)
+{
+  global $text, $pdfhomepage, $lmo_show_pdfimg, $img;
+  $accent=pdfAccent();
+  $left=50;
+  $right=$width-50;
+
+  //logo (optional) and league name
+  $titleX=$left;
+  $logo=PATH_TO_IMGDIR.'/pdf/'.basename((string)$img);
+  if ($lmo_show_pdfimg==1 && $img !== '' && is_file($logo) && ($size=@getimagesize($logo)) !== false && $size[1] > 0) {
+    $logoHeight=30;
+    $logoWidth=min(120, $logoHeight*$size[0]/$size[1]);
+    $type=$size[2];
+    if ($type === IMAGETYPE_PNG) {
+      $pdf->addPngFromFile($logo, $left, $height-46, $logoWidth, $logoHeight);
+      $titleX+=$logoWidth+10;
+    } elseif ($type === IMAGETYPE_JPEG) {
+      $pdf->addJpegFromFile($logo, $left, $height-46, $logoWidth, $logoHeight);
+      $titleX+=$logoWidth+10;
+    }
+  }
+  $pdf->setColor(0.12, 0.12, 0.12);
+  $pdf->addText($titleX, $height-38, 16, '<b>'.$title.'</b>');
+
+  //lines
+  $pdf->setStrokeColor($accent[0], $accent[1], $accent[2]);
+  $pdf->setLineStyle(1.5);
+  $pdf->line($left, $height-52, $right, $height-52);
+  $pdf->setStrokeColor(0.8, 0.8, 0.8);
+  $pdf->setLineStyle(0.5);
+  $pdf->line($left, 36, $right, 36);
+
+  //footer
+  $pdf->setColor(0.5, 0.5, 0.5);
+  $pdf->addText($left, 24, 6, $credit);
+  $homepage=trim((string)$pdfhomepage);
+  if ($homepage !== '' && $homepage !== 'your URL or Teamname') {
+    $pdf->addText(($width-$pdf->getTextWidth(8, $homepage))/2, 24, 8, $homepage);
+  }
+  $stamp=date("d.m.Y - H:i")." ".$text['pdf'][103];
+  $pdf->addText($right-45-$pdf->getTextWidth(8, $stamp), 24, 8, $stamp);
+  $pdf->setColor(0, 0, 0);
+  $pdf->setStrokeColor(0, 0, 0);
+  $pdf->ezStartPageNumbers($right, 24, 8, 'right', '{PAGENUM} / {TOTALPAGENUM}');
+}
+
+/**
+ * PDF class with the modern table design.
+ */
+class PdfStyledTable extends CezTableImage
+{
+  /** @var bool true: the column widths are calculated from the content (ignores the widths in the options) */
+  public $autoColumnWidths=false;
+
+  public function ezTable(&$data, $cols = '', $title = '', $options = '')
+  {
+    if (pdfModern()) {
+      $options=is_array($options) ? $options : array();
+      foreach ($data as &$row) {  //no placeholder image for teams without an icon
+        foreach ($row as &$cell) {
+          if (is_string($cell)) {
+            $cell=preg_replace('/<C:showimage:[^>]*\/blank\.png[^>]*>/', '', $cell);
+          }
+        }
+        unset($cell);
+      }
+      unset($row);
+      if ($this->autoColumnWidths && isset($options['cols']) && is_array($options['cols'])) {
+        foreach ($options['cols'] as $name => $column) {
+          unset($options['cols'][$name]['width']);
+        }
+      }
+      $accent=pdfAccent();
+      $options=array_merge($options, array(
+        'gridlines'          => EZ_GRIDLINE_HEADERONLY+EZ_GRIDLINE_ROWS,
+        'lineCol'            => array(0.82, 0.82, 0.82),
+        'innerLineThickness' => 0.4,
+        'outerLineThickness' => 1,
+        'shaded'             => 1,
+        'shadeCol'           => array(0.965, 0.965, 0.965),
+        'shadeCol2'          => array(1, 1, 1),
+        'shadeHeadingCol'    => pdfTint($accent, 0.88),
+        'textCol'            => array(0.1, 0.1, 0.1),
+        'rowGap'             => 3,
+        'colGap'             => 6,
+        'xPos'               => 'centre',
+        'xOrientation'       => 'centre',
+        'width'              => $this->ez['pageWidth']-$this->ez['leftMargin']-$this->ez['rightMargin']));
+    }
+    return parent::ezTable($data, $cols, $title, $options);
+  }
+}

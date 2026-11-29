@@ -1,3 +1,4 @@
+lmo_pdf_design=1
 lmo_show_background=1
 lmo_show_gameday=1
 lmo_show_table=1

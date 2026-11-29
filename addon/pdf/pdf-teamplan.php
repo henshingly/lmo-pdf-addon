@@ -59,41 +59,51 @@ if ($file <> '') {
       $Total_Width="595.28";
       $Total_Height="841.89";
       $pdf_imagesize=$iconsize_tp_port;
-      $pdf=new CezTableImage('a4');
+      $pdf=new PdfStyledTable('a4');
     } else {  //  landscape format
       $Total_Width="841.89";
       $Total_Height="595.28";
       $pdf_imagesize=$iconsize_tp_land;
-      $pdf=new CezTableImage('a4', 'landscape');
+      $pdf=new PdfStyledTable('a4', 'landscape');
     }
+    $pdf->autoColumnWidths=true;
     $all=$pdf->openObject();
     $pdf->tempPath=PATH_TO_LMO.'/output';
     $start = microtime(true);
     $pdf->saveState();
     $pdf->openHere('Fit');
-    if ($lmo_show_pdfimg==1) {
-      $pdf->ezImage($pdfimg, -25, 100, 'none', 'center');
-    }
-    $pdf->ezSetMargins(60,30,50,50);  //(top,bottom,left,right)
-    $pdf->selectFont(PATH_TO_ADDONDIR.'/classlib/classes/pdf/fonts/'.$pdf_PDF_font);
-    $pdf->addText($Total_Width-170,$Total_Height-15,10, date("d.m.Y - H:i")." ".$text['pdf'][103]);
-    $pdf->addText(50,$Total_Height-55,15,"$liga->name");
-    if ($lmo_show_rectangle==1) {
-      $pdf->setColor($RectangleColorRed,$RectangleColorGreen,$RectangleColorBlue);
-      $pdf->filledRectangle($Distance_Side_Edge,$Distance_Lower_Edge,$Rectangle_Width,$Total_Height-(2*$Distance_Lower_Edge));
-      $pdf->filledRectangle($Total_Width-$Rectangle_Width-$Distance_Side_Edge,$Distance_Lower_Edge,$Rectangle_Width,$Total_Height-(2*$Distance_Lower_Edge));
-      $pdf->setColor($TextColorRed,$TextColorGreen,$TextColorBlue);
-      $pdf->addText($Distance_Side_Edge+$Rectangle_Width/2+5,$Total_Height/2-100,20,$pdfhomepage,0, '',-90);
+    if (pdfModern()) {
+      $pdf->selectFont(PATH_TO_ADDONDIR.'/classlib/classes/pdf/fonts/'.$pdf_PDF_font);
+      $pdf->ezSetMargins(66,44,50,50);  //(top,bottom,left,right)
+      pdfFrame($pdf,$Total_Width,$Total_Height,$liga->name,TEAM_PLAN.' '.VERSlONA);
+      $pdf->restoreState();
+      $pdf->closeObject();
+      $pdf->addObject($all,'all');
     } else {
+      if ($lmo_show_pdfimg==1) {
+        $pdf->ezImage($pdfimg, -25, 100, 'none', 'center');
+      }
+      $pdf->ezSetMargins(60,30,50,50);  //(top,bottom,left,right)
+      $pdf->selectFont(PATH_TO_ADDONDIR.'/classlib/classes/pdf/fonts/'.$pdf_PDF_font);
+      $pdf->addText($Total_Width-170,$Total_Height-15,10, date("d.m.Y - H:i")." ".$text['pdf'][103]);
+      $pdf->addText(50,$Total_Height-55,15,"$liga->name");
+      if ($lmo_show_rectangle==1) {
+        $pdf->setColor($RectangleColorRed,$RectangleColorGreen,$RectangleColorBlue);
+        $pdf->filledRectangle($Distance_Side_Edge,$Distance_Lower_Edge,$Rectangle_Width,$Total_Height-(2*$Distance_Lower_Edge));
+        $pdf->filledRectangle($Total_Width-$Rectangle_Width-$Distance_Side_Edge,$Distance_Lower_Edge,$Rectangle_Width,$Total_Height-(2*$Distance_Lower_Edge));
+        $pdf->setColor($TextColorRed,$TextColorGreen,$TextColorBlue);
+        $pdf->addText($Distance_Side_Edge+$Rectangle_Width/2+5,$Total_Height/2-100,20,$pdfhomepage,0, '',-90);
+      } else {
+        $pdf->setColor(0,0,0);
+        $pdf->addText($Total_Width/2-35,10,10,$pdfhomepage,0, '',0);
+      }
       $pdf->setColor(0,0,0);
-      $pdf->addText($Total_Width/2-35,10,10,$pdfhomepage,0, '',0);
+      $pdf->addText(8,3,6,TEAM_PLAN);
+      $pdf->addText($Total_Width-50,3,6,VERSlONA);
+      $pdf->restoreState();
+      $pdf->closeObject();
+      $pdf->addObject($all,'all');
     }
-    $pdf->setColor(0,0,0);
-    $pdf->addText(8,3,6,TEAM_PLAN);
-    $pdf->addText($Total_Width-50,3,6,VERSlONA);
-    $pdf->restoreState();
-    $pdf->closeObject();
-    $pdf->addObject($all,'all');
 
     if ($selteam  < 1) {
       $pdf->ezText($text['24'],16,array('justification'=>'centre'));

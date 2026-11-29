@@ -46,6 +46,7 @@ require_once(PATH_TO_ADDONDIR."/classlib/ini.php");
 // PDF-Klasse (R&OS pdf-php) und Erweiterung fuer Bilder in Tabellen; im LMO-Kern (classlib/ini.php) nicht mehr eingebunden
 require_once(PATH_TO_ADDONDIR."/classlib/classes/pdf/Cezpdf.php");
 require_once(PATH_TO_ADDONDIR."/classlib/classes/pdf/extensions/CezTableImage.php");
+require_once(__DIR__."/pdf-layout.php");
 if (!defined('VERSIONPDF'))    define('VERSIONPDF','0.12.67'); //Versionsnummer PDF-Class
 if (!defined('VERSIONA'))      define('VERSIONA','3.1.1');     //Versionsnummer Teamplan
 if (!defined('VERSION'))       define('VERSION','3.1.6');      //Versionsnummer Spielplan
@@ -160,7 +161,7 @@ function HTML_iconPDF($img_name,$img_type,$img_size='big') {
       break;
     }
     else {
-      $imgHTML = URL_TO_IMGDIR."/pdf/no_icon.png";
+      $imgHTML = URL_TO_IMGDIR."/pdf/".(pdfModern() ? "blank.png" : "no_icon.png");
     }
   }
   return $imgHTML;

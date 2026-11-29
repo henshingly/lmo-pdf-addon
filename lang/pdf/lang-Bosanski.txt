@@ -118,3 +118,7 @@
 289=Ovdje navedite širinu stupca za rezultat
 290=Zatvori PDF
 292=This league has no teams in the league format (e.g. knockout league) and cannot be output as PDF
+293=Design of the PDF output
+294=Modern: header and footer on every page, quiet tables. Classic: coloured side bars as before.
+295=Modern
+296=Classic

@@ -52,38 +52,48 @@ if ($file <> '') {
     }
     $ligaName=$liga->name;
     $filename=$ligaName." - ".$text[2]." ".$st;
-    $pdf=new CezTableImage('a4');
+    $pdf=new PdfStyledTable('a4');
     $all=$pdf->openObject();
     $pdf->tempPath=PATH_TO_LMO.'/output';
     $start = microtime(true);
     $pdf->saveState();
     $pdf->openHere('Fit');
-    if ($lmo_show_pdfimg==1) {
-      $pdf->ezImage($pdfimg, -25, 100, 'none', 'center');
-    }
-    $pdf->ezSetMargins(30,30,50,50);  //(top,bottom,left,right)
-    $pdf->selectFont(PATH_TO_ADDONDIR.'/classlib/classes/pdf/fonts/'.$pdf_PDF_font);
-    $pdf->addText($Total_Width-170,$Total_Height-15,10, date("d.m.Y - H:i")." ".$text['pdf'][103]);
-    $pdf->addText(50,$Total_Height-55,15,"$liga->name");
-    if ($lmo_show_rectangle==1) {
-      $pdf->setColor($RectangleColorRed,$RectangleColorGreen,$RectangleColorBlue);
-      $pdf->filledRectangle($Distance_Side_Edge,$Distance_Lower_Edge,$Rectangle_Width,$Total_Height-(2*$Distance_Lower_Edge));
-      $pdf->filledRectangle($Total_Width-$Rectangle_Width-$Distance_Side_Edge,$Distance_Lower_Edge,$Rectangle_Width,$Total_Height-(2*$Distance_Lower_Edge));
-      $pdf->setColor($TextColorRed,$TextColorGreen,$TextColorBlue);
-      $pdf->addText($Distance_Side_Edge+$Rectangle_Width/2+5,$Total_Height/2-100,20,$pdfhomepage,0, '',-90);
-      $width=(int)($Total_Width-2*$Rectangle_Width-2*$Distance_Side_Edge)/100*$table_md_width;
-      $tb_width=(int)($Total_Width-2*$Rectangle_Width-2*$Distance_Side_Edge)/100*$table_tb_width;
+    if (pdfModern()) {
+      $pdf->selectFont(PATH_TO_ADDONDIR.'/classlib/classes/pdf/fonts/'.$pdf_PDF_font);
+      $pdf->ezSetMargins(66,44,50,50);  //(top,bottom,left,right)
+      pdfFrame($pdf,$Total_Width,$Total_Height,$liga->name,PDF_VERSION);
+      $width=$tb_width=$Total_Width-100;
+      $pdf->restoreState();
+      $pdf->closeObject();
+      $pdf->addObject($all,'all');
     } else {
+      if ($lmo_show_pdfimg==1) {
+        $pdf->ezImage($pdfimg, -25, 100, 'none', 'center');
+      }
+      $pdf->ezSetMargins(30,30,50,50);  //(top,bottom,left,right)
+      $pdf->selectFont(PATH_TO_ADDONDIR.'/classlib/classes/pdf/fonts/'.$pdf_PDF_font);
+      $pdf->addText($Total_Width-170,$Total_Height-15,10, date("d.m.Y - H:i")." ".$text['pdf'][103]);
+      $pdf->addText(50,$Total_Height-55,15,"$liga->name");
+      if ($lmo_show_rectangle==1) {
+        $pdf->setColor($RectangleColorRed,$RectangleColorGreen,$RectangleColorBlue);
+        $pdf->filledRectangle($Distance_Side_Edge,$Distance_Lower_Edge,$Rectangle_Width,$Total_Height-(2*$Distance_Lower_Edge));
+        $pdf->filledRectangle($Total_Width-$Rectangle_Width-$Distance_Side_Edge,$Distance_Lower_Edge,$Rectangle_Width,$Total_Height-(2*$Distance_Lower_Edge));
+        $pdf->setColor($TextColorRed,$TextColorGreen,$TextColorBlue);
+        $pdf->addText($Distance_Side_Edge+$Rectangle_Width/2+5,$Total_Height/2-100,20,$pdfhomepage,0, '',-90);
+        $width=(int)($Total_Width-2*$Rectangle_Width-2*$Distance_Side_Edge)/100*$table_md_width;
+        $tb_width=(int)($Total_Width-2*$Rectangle_Width-2*$Distance_Side_Edge)/100*$table_tb_width;
+      } else {
+        $pdf->setColor(0,0,0);
+        $pdf->addText($Total_Width/2-35,10,10,$pdfhomepage,0, '',0);
+        $width=$Total_Width/100*$table_md_width;
+        $tb_width=$Total_Width/100*$table_tb_width;
+      }
       $pdf->setColor(0,0,0);
-      $pdf->addText($Total_Width/2-35,10,10,$pdfhomepage,0, '',0);
-      $width=$Total_Width/100*$table_md_width;
-      $tb_width=$Total_Width/100*$table_tb_width;
+      $pdf->addText(8,3,6,PDF_VERSION);
+      $pdf->restoreState();
+      $pdf->closeObject();
+      $pdf->addObject($all,'all');
     }
-    $pdf->setColor(0,0,0);
-    $pdf->addText(8,3,6,PDF_VERSION);
-    $pdf->restoreState();
-    $pdf->closeObject();
-    $pdf->addObject($all,'all');
     $partieOptionsMD=array(
       $text['pdf'][8]  =>  array('justification'=>'center'),
       $text[549]       =>  array('justification'=>'center'),

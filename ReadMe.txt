@@ -19,6 +19,14 @@ Also alle hier beschriebenen Einstellungen und Codeänderungen beziehen sich auf
 Changelog
 
 
+3.3.0
+  29.11.2026
+  - Neues PDF-Design (Option "Design der PDF-Ausgabe" in den globalen Einstellungen, Standard "Modern"; "Klassisch" liefert die bisherige Ausgabe):
+    Kopfzeile mit Logo und Liganame, Kopf- und Fusszeile auf jeder Seite mit Seitenzahl, Datum und Homepage, ruhige Tabellen
+    (waagerechte Linien, helle Schattierung, Akzentfarbe aus der Farbe des Rechtecks). Die Seitenleisten entfallen, die Tabellen nutzen die volle Breite.
+  - Mannschaften ohne Icon zeigen keinen Platzhalter mehr; die Spaltenbreiten des Teamplans passen sich dem Inhalt an.
+  - Datei pdf-layout.php (gemeinsames Layout, Klasse PdfStyledTable).
+
 3.2.2
   29.11.2026
   - Fehlerbehandlung: ungueltige oder fehlende Liga im URL-Parameter file fuehrt zu einer Fehlerseite (HTTP 400/404) statt zu einem PHP-Fehler.
