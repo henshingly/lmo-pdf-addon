@@ -22,18 +22,18 @@ Changelog
 3.3.0
   29.11.2026
   - Neues PDF-Design (Option "Design der PDF-Ausgabe" in den globalen Einstellungen, Standard "Modern"; "Klassisch" liefert die bisherige Ausgabe):
-    Kopfzeile mit Logo und Liganame, Kopf- und Fusszeile auf jeder Seite mit Seitenzahl, Datum und Homepage, ruhige Tabellen
+    Kopfzeile mit Logo und Liganame, Kopf- und Fußzeile auf jeder Seite mit Seitenzahl, Datum und Homepage, ruhige Tabellen
     (waagerechte Linien, helle Schattierung, Akzentfarbe aus der Farbe des Rechtecks). Die Seitenleisten entfallen, die Tabellen nutzen die volle Breite.
   - Mannschaften ohne Icon zeigen keinen Platzhalter mehr; die Spaltenbreiten des Teamplans passen sich dem Inhalt an.
   - Datei pdf-layout.php (gemeinsames Layout, Klasse PdfStyledTable).
 
 3.2.2
   29.11.2026
-  - Fehlerbehandlung: ungueltige oder fehlende Liga im URL-Parameter file fuehrt zu einer Fehlerseite (HTTP 400/404) statt zu einem PHP-Fehler.
-    Die Parameter file, st und selteam werden geprueft (nur vorhandene .l98-Dateien, Zahlen als Zahlen).
-  - KO-Ligen (ohne Mannschaften im Ligaformat) stuerzen nicht mehr ab, sondern zeigen einen Hinweis (HTTP 501).
+  - Fehlerbehandlung: ungültige oder fehlende Liga im URL-Parameter file führt zu einer Fehlerseite (HTTP 400/404) statt zu einem PHP-Fehler.
+    Die Parameter file, st und selteam werden geprüft (nur vorhandene .l98-Dateien, Zahlen als Zahlen).
+  - KO-Ligen (ohne Mannschaften im Ligaformat) stürzen nicht mehr ab, sondern zeigen einen Hinweis (HTTP 501).
     Fehlende Mannschaften in einzelnen Partien und fehlender Key enableGameSort erzeugen keine PHP-Warnungen mehr.
-  - Admin-Optionen: alle Werte werden vor dem Speichern geprueft (Zahlenbereiche, Farben 0-255, Schalter 0/1, Schriftdatei, Texte ohne Zeilenumbrueche).
+  - Admin-Optionen: alle Werte werden vor dem Speichern geprüft (Zahlenbereiche, Farben 0-255, Schalter 0/1, Schriftdatei, Texte ohne Zeilenumbrüche).
   - Die Einbettung der PDFs in den Ligaseiten kodiert die Parameter (rawurlencode); pdf-teamplan.php ist jetzt UTF-8.
 
 3.2.1
@@ -42,7 +42,7 @@ Changelog
     Die Dateien sind identisch mit dem Addon Teamvergleich (https://github.com/henshingly/lmo-teamvergleich).
   - PDF-Klasse und CezTableImage werden in addon/pdf/ini.php geladen, da sie im LMO-Kern (classlib/ini.php) nicht mehr eingebunden werden
     (Fehler "Class CezTableImage not found").
-  - Lizenz der R&OS Klasse (MIT) und der Schrift-Lizenz ergaenzt, getestet mit PHP 8.3.
+  - Lizenz der R&OS Klasse (MIT) und der Schrift-Lizenz ergänzt, getestet mit PHP 8.3.
 
 3.2.0
   30.11.2023
