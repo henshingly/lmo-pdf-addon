@@ -111,7 +111,7 @@ Es werden keine vorhandenen LMO-Dateien überschrieben, und am LMO müssen keine
 Der LMO ab Version 4.2.0 bringt die Anbindung bereits mit. Sobald das Addon vorhanden ist, erscheinen die Schaltflächen zur PDF-Ausgabe
 in den Ligaansichten und im Adminbereich der Menüpunkt "PDF-Design". Zum Entfernen genügt es, den Ordner addon/pdf zu löschen.
 
-Voraussetzungen: LMO ab Version 4.2.0, PHP 8.2 oder neuer mit den Erweiterungen mbstring und iconv.
+Voraussetzungen: LMO ab Version 4.2.0, PHP 8.2 oder neuer. PHP-Erweiterungen: mbstring und iconv (nötig); optional gd (Logos und Bilder, PNG mit Transparenz, GIF), zlib (komprimierte, kleinere PDFs) und bcmath (nur beim Einbetten eigener TTF-Schriften).
 
 Die PDF-Ausgaben
   - PDF Tabelle und Spieltag: Schaltfläche "Spieltag als PDF-Dokument" neben "Aktuellen Spieltag drucken" (pdf-tabelle.php)
