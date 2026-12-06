@@ -20,6 +20,7 @@
     "suggest": {
         "ext-gd": "Logos and images in the PDF, PNG with transparency, GIF",
         "ext-zlib": "Compressed, smaller PDFs",
+        "ext-imagick": "SVG team icons in the PDF (alternatively rsvg-convert or ImageMagick on the server)",
         "ext-bcmath": "Only when embedding your own TTF fonts"
     },
     "extra": {
@@ -32,6 +33,10 @@
             "ext-zlib": {
                 "en": "Compressed, smaller PDFs",
                 "de": "Komprimierte, kleinere PDFs"
+            },
+            "ext-imagick": {
+                "en": "SVG team icons in the PDF (alternatively rsvg-convert or ImageMagick on the server)",
+                "de": "SVG-Teamicons im PDF (alternativ rsvg-convert oder ImageMagick auf dem Server)"
             },
             "ext-bcmath": {
                 "en": "Only when embedding your own TTF fonts",
