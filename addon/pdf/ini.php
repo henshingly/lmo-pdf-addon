@@ -154,7 +154,98 @@ function pdfError($requested, $status = 404, $key = 13)
   exit;
 }
 
+/**
+ * Converts an SVG icon to a PNG for the PDF (the PDF class cannot embed SVG).
+ * Uses Imagick, rsvg-convert or ImageMagick (convert), whichever is available.
+ * The PNG is cached in the LMO output folder (or the temp folder) and renewed when the SVG changes.
+ *
+ * @param string $svgFile full path of the SVG file
+ * @return string path of the PNG file or '' if no conversion is possible
+ */
+function svgToPngPDF($svgFile) {
+  static $cache = array();
+  if (isset($cache[$svgFile])) {
+    return $cache[$svgFile];
+  }
+  $cache[$svgFile] = '';
+  if (!is_file($svgFile) || !is_readable($svgFile)) {
+    return '';
+  }
+  $dirs = array();
+  if (isset($GLOBALS['diroutput']) && $GLOBALS['diroutput'] !== '') {
+    $dirs[] = PATH_TO_LMO.'/'.trim($GLOBALS['diroutput'], '/').'/pdf-icons';
+  }
+  $dirs[] = rtrim(sys_get_temp_dir(), '/\\').'/lmo-pdf-icons';
+  $height = 128;
+  $name = md5($svgFile.'|'.filemtime($svgFile).'|'.filesize($svgFile).'|'.$height).'.png';
+  foreach ($dirs as $dir) {
+    if (is_file($dir.'/'.$name)) {
+      return $cache[$svgFile] = $dir.'/'.$name;
+    }
+  }
+  $target = '';
+  foreach ($dirs as $dir) {
+    if ((is_dir($dir) || @mkdir($dir, 0775, true)) && is_writable($dir)) {
+      $target = $dir.'/'.$name;
+      break;
+    }
+  }
+  if ($target === '') {
+    return '';
+  }
+  $tmp = $target.'.'.getmypid().'.tmp';
+  $ok = false;
+  if (class_exists('Imagick')) {
+    try {
+      $im = new Imagick();
+      $im->setBackgroundColor(new ImagickPixel('transparent'));
+      $im->setResolution(300, 300);
+      $im->readImage($svgFile);
+      $im->setImageFormat('png32');
+      $im->resizeImage(0, $height, Imagick::FILTER_LANCZOS, 1);
+      $ok = $im->writeImage($tmp);
+      $im->clear();
+    } catch (Exception $e) {
+      $ok = false;
+    }
+  }
+  $exec = function_exists('exec') && !in_array('exec', array_map('trim', explode(',', (string)ini_get('disable_functions'))), true);
+  if (!$ok && $exec) {
+    $commands = array(
+      'rsvg-convert -h '.$height.' -f png -o '.escapeshellarg($tmp).' '.escapeshellarg($svgFile),
+      'convert -background none -density 300 '.escapeshellarg($svgFile).' -resize x'.$height.' png32:'.escapeshellarg($tmp),
+    );
+    foreach ($commands as $command) {
+      $out = array();
+      $code = 1;
+      @exec($command.' 2>&1', $out, $code);
+      if ($code === 0 && is_file($tmp) && filesize($tmp) > 0) {
+        $ok = true;
+        break;
+      }
+    }
+  }
+  if ($ok && is_file($tmp) && filesize($tmp) > 0 && @rename($tmp, $target)) {
+    return $cache[$svgFile] = $target;
+  }
+  if (is_file($tmp)) {
+    @unlink($tmp);
+  }
+  return '';
+}
+
 function HTML_iconPDF($img_name,$img_type,$img_size='big') {
+  // SVG first (one file serves all sizes); only used if it can be converted to PNG
+  foreach (array_unique(array($img_size, 'big', 'middle', 'small')) as $svgSize) {
+    $svgUrl = findImagePDF($img_name, "/".$img_type."/".$svgSize."/", '.svg');
+    if ($svgUrl !== '') {
+      $png = svgToPngPDF(PATH_TO_IMGDIR.rawurldecode(substr($svgUrl, strlen(URL_TO_IMGDIR))));
+      if ($png !== '') {
+        return $png;
+      }
+      break;
+    }
+  }
   $subFolder = "/".$img_type."/".$img_size."/";
   foreach( const_array( CLASSLIB_IMG_TYPES ) as $extension) {
     if ($imgHTML = findImagePDF($img_name,$subFolder,$extension) ) {

@@ -113,6 +113,8 @@ in den Ligaansichten und im Adminbereich der Menüpunkt "PDF-Design". Zum Entfer
 
 Voraussetzungen: LMO ab Version 4.2.0, PHP 8.2 oder neuer. PHP-Erweiterungen: mbstring und iconv (nötig); optional gd (Logos und Bilder, PNG mit Transparenz, GIF), zlib (komprimierte, kleinere PDFs) und bcmath (nur beim Einbetten eigener TTF-Schriften).
 
+SVG-Teamicons: Die PDF-Klasse kann kein SVG einbetten. Liegt für ein Team ein SVG vor, wandelt das Addon es automatisch in ein PNG um (Imagick, `rsvg-convert` oder ImageMagick `convert`, falls auf dem Server verfügbar) und legt es im LMO-Ordner `output/pdf-icons/` ab. Ist keines der Werkzeuge verfügbar oder lässt sich der Ordner nicht beschreiben, verwendet das PDF wie bisher die PNG-/GIF-/JPG-Datei des Teams (oder kein Icon).
+
 Die PDF-Ausgaben
   - PDF Tabelle und Spieltag: Schaltfläche "Spieltag als PDF-Dokument" neben "Aktuellen Spieltag drucken" (pdf-tabelle.php)
   - PDF Spielplan: Schaltfläche "Ligaspielplan als PDF-Dokument" neben "Ligaspielplan drucken" (pdf-spielplan.php)
