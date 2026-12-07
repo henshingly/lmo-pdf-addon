@@ -259,31 +259,36 @@ function HTML_iconPDF($img_name,$img_type,$img_size='big') {
 }
 
 function findImagePDF ($key,$path,$imgType,$htmlParameter="",$alternative_text='') {
-  //$key=str_replace("/","",isset($key));
-  $key=str_replace("/","",$key);
-  if (!file_exists(PATH_TO_IMGDIR.$path.$key.$imgType)) {
-    $key=preg_replace("/[^a-zA-Z0-9]/",'',$key);
-    // echo $key;
+  $key = str_replace('/', '', (string)$key);
+  // candidates like in the LMO core: exact name, name without special characters (also with transliterated
+  // umlauts/accents), and each of them without trailing digits/I/(A)
+  $strip = static function ($name) {
+      return preg_replace('/[^a-zA-Z0-9]/', '', $name);
+  };
+  // Umlauts and accents: file names may also use the transliterated team name (München -> Muenchen or Munchen)
+  $german = strtr($key, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'Ä' => 'Ae', 'Ö' => 'Oe', 'Ü' => 'Ue', 'ß' => 'ss']);
+  $folded = strtr($key, [
+      'ä' => 'a', 'ö' => 'o', 'ü' => 'u', 'Ä' => 'A', 'Ö' => 'O', 'Ü' => 'U', 'ß' => 'ss',
+      'á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'å' => 'a', 'Á' => 'A', 'À' => 'A', 'Â' => 'A', 'Ã' => 'A', 'Å' => 'A',
+      'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'É' => 'E', 'È' => 'E', 'Ê' => 'E', 'Ë' => 'E',
+      'í' => 'i', 'ì' => 'i', 'î' => 'i', 'ï' => 'i', 'Í' => 'I', 'Ì' => 'I', 'Î' => 'I', 'Ï' => 'I',
+      'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'õ' => 'o', 'ø' => 'o', 'Ó' => 'O', 'Ò' => 'O', 'Ô' => 'O', 'Õ' => 'O', 'Ø' => 'O',
+      'ú' => 'u', 'ù' => 'u', 'û' => 'u', 'Ú' => 'U', 'Ù' => 'U', 'Û' => 'U',
+      'ç' => 'c', 'Ç' => 'C', 'ñ' => 'n', 'Ñ' => 'N', 'ý' => 'y', 'ÿ' => 'y', 'Ý' => 'Y',
+      'č' => 'c', 'ć' => 'c', 'Č' => 'C', 'Ć' => 'C', 'š' => 's', 'ś' => 's', 'Š' => 'S', 'Ś' => 'S',
+      'ž' => 'z', 'ź' => 'z', 'ż' => 'z', 'Ž' => 'Z', 'Ź' => 'Z', 'Ż' => 'Z', 'đ' => 'd', 'Đ' => 'D',
+      'ł' => 'l', 'Ł' => 'L', 'ń' => 'n', 'Ń' => 'N', 'ę' => 'e', 'ě' => 'e', 'ř' => 'r', 'ů' => 'u', 'ő' => 'o', 'ű' => 'u',
+      'ă' => 'a', 'ą' => 'a', 'ș' => 's', 'ş' => 's', 'ț' => 't', 'ţ' => 't', 'ğ' => 'g', 'ı' => 'i',
+  ]);
+  $stripped = [$strip($key), $strip($german), $strip($folded)];
+  $candidates = array_unique(array_merge([$key], $stripped, array_map(static function ($name) {
+      return preg_replace('/[I(A)0-9]+$/', '', $name);
+  }, $stripped)));
+  foreach ($candidates as $candidate) {
+    if ($candidate !== '' && file_exists(PATH_TO_IMGDIR.$path.$candidate.$imgType)) {
+      return URL_TO_IMGDIR.$path.rawurlencode($candidate).$imgType;
+    }
   }
-  else {
-    $imgdata=getimagesize(PATH_TO_IMGDIR.$path.$key.$imgType);
-    return URL_TO_IMGDIR.$path.rawurlencode($key)."$imgType";
-  }
-
-  if (!file_exists(PATH_TO_IMGDIR.$path.$key.$imgType)) {
-    $key=preg_replace("/[I(A)0-9]+$/",'',$key);
-    // echo $key;
-  }
-  else {
-    $imgdata=getimagesize(PATH_TO_IMGDIR.$path.$key.$imgType);
-    return URL_TO_IMGDIR.$path.rawurlencode($key)."$imgType";
-  }
-
-  if (!file_exists(PATH_TO_IMGDIR.$path.$key.$imgType)) {
-    return $alternative_text;
-  } else {
-    $imgdata=getimagesize(PATH_TO_IMGDIR.$path.$key.$imgType);
-    return URL_TO_IMGDIR.$path.rawurlencode($key)."$imgType";
-  }
+  return $alternative_text;
 }
 ?>
