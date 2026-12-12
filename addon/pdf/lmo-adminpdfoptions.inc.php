@@ -157,10 +157,10 @@ function pdfAdmFields()
     $add($section, 'tp_'.$mode.'_tfontsize', 'int', $titleFontLabel, 't:438', $titleFontSize, array('min'=>0, 'max'=>72));
     $add($section, 'tp_'.$mode.'_fontsize', 'int', $fontLabel, 't:438', $fontSize, array('min'=>0, 'max'=>72));
     $add($section, 'iconsize_tp_'.$mode, 'int', array('p:276'), 'p:277', $iconSize, array('min'=>0, 'max'=>200));
-    $add($section, 'tp_'.$mode.'_Datum', 'int', array('p:274', ': ', 'p:8'), 'p:286', $date, array('min'=>0, 'max'=>600));
-    $add($section, 'tp_'.$mode.'_Zeit', 'int', array('p:274', ': ', 't:549'), 'p:287', $time, array('min'=>0, 'max'=>600));
-    $add($section, 'tp_'.$mode.'_Team', 'int', array('p:274', ': ', 't:41', '/', 'p:6'), 'p:288', $team, array('min'=>0, 'max'=>600));
-    $add($section, 'tp_'.$mode.'_Result', 'int', array('p:274', ': ', 'p:9'), 'p:289', $result, array('min'=>0, 'max'=>600));
+    $add($section, 'tp_'.$mode.'_Datum', 'int', array('p:274', ': ', 'p:8'), 'p:286', $date, array('min'=>0, 'max'=>600, 'mode'=>'classic'));
+    $add($section, 'tp_'.$mode.'_Zeit', 'int', array('p:274', ': ', 't:549'), 'p:287', $time, array('min'=>0, 'max'=>600, 'mode'=>'classic'));
+    $add($section, 'tp_'.$mode.'_Team', 'int', array('p:274', ': ', 't:41', '/', 'p:6'), 'p:288', $team, array('min'=>0, 'max'=>600, 'mode'=>'classic'));
+    $add($section, 'tp_'.$mode.'_Result', 'int', array('p:274', ': ', 'p:9'), 'p:289', $result, array('min'=>0, 'max'=>600, 'mode'=>'classic'));
   }
   return $fields;
 }
