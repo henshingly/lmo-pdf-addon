@@ -129,7 +129,6 @@ if ($file <> '') {
     $pdf->autoColumnWidths=true;
     $all=$pdf->openObject();
     $pdf->tempPath=PATH_TO_LMO.'/output';
-    $start = microtime(true);
     $pdf->saveState();
     $pdf->openHere('Fit');
     if (pdfModern()) {
@@ -357,6 +356,4 @@ if ($file <> '') {
 if (!$error) {
   $Team_Name=str_replace(" ", "", $Team_Name);
   $pdf->ezStream(['Content-Disposition'=>$filename."_".$Team_Name.'.pdf']);
-  $end = microtime(true) - $start;
-  error_log("Page Building pdf-teamplan.php: ".round($end, 2)." seconds");
 }

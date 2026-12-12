@@ -55,7 +55,6 @@ if ($file <> '') {
     $pdf=new PdfStyledTable('a4');
     $all=$pdf->openObject();
     $pdf->tempPath=PATH_TO_LMO.'/output';
-    $start = microtime(true);
     $pdf->saveState();
     $pdf->openHere('Fit');
     if (pdfModern()) {
@@ -251,6 +250,4 @@ if (!$error) {
     }
   $filename=str_replace(" ", "", $filename);  //creating filename
   $pdf->ezStream(['Content-Disposition'=>$filename.'.pdf']);
-  $end = microtime(true) - $start;
-  error_log("Page Building pdf-tabelle.php: ".round($end, 2)." seconds");
 }
