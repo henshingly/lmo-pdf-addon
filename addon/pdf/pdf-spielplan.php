@@ -112,10 +112,6 @@ if ($file <> '') {
     $pdf->ezSetY($Total_Height-60);
     $j = 0;
     foreach($liga->spieltage as $spieltag) {
-      if (!($j % 4) && $j != 0) {
-        $pdf->ezNewPage();
-        $pdf->ezSetY($Total_Height-60);
-      }
       if (($liga->options->keyValues['enableGameSort'] ?? '0') == "1") {  //Sorting is active in the league file
         $partien = $spieltag->getPartien("datum");
       } else {                                                   //Sorting is not active in the league file
@@ -143,8 +139,11 @@ if ($file <> '') {
           $pdfSpieltag[]=$pdfPartie;
         }
       }
+      // keep a matchday together on one page; the page break is made by the table itself
+      // (a forced page break plus the spacer text caused empty pages when a page was exactly full)
+      $spTagOptionsSP['protectRows']=count($pdfSpieltag)+1;
       $pdf->ezTable($pdfSpieltag,"",$spieltag->nr.". ".$text[2],$spTagOptionsSP);
-      $pdf->ezText('', 15);  //Distance to the next table by empty text line
+      $pdf->ezSetDy(-15);  //Distance to the next table (does not trigger a page break)
       ++$j;
     }
   } else {
