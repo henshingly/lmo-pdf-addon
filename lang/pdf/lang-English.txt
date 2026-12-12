@@ -107,7 +107,7 @@
 274=Column width
 275=Table contents
 276=Icon size
-277=Set the size of the team icon in the table.
+277=Set the width of the team icon in points. The height adjusts automatically.
 278=Points
 279=Gridlines
 280=Gridlines Value

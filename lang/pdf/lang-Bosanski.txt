@@ -103,7 +103,7 @@
 274=Širina stupca
 275=Sadržaj tablice
 276=Veličina ikone (Grba)
-277=Ovdje postavite veličinu ikone tima (Grba) u tablici.
+277=Ovdje postavite širinu ikone tima (Grba) u tačkama. Visina se automatski prilagođava.
 278=Bodovi
 279=Rešetke
 280=Vrijednost rešetke

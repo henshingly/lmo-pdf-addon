@@ -107,7 +107,7 @@
 274=Spaltenbreite
 275=Tabelleninhalt
 276=Icongröße
-277=Legen Sie hier die Größe des Teamicon in der Tabelle fest.
+277=Legen Sie hier die Breite des Teamicons in Punkten fest. Die Höhe passt sich automatisch an.
 278=Punkte
 279=Rasterlinen
 280=Rasterlinen Wert
