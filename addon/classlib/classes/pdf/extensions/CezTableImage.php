@@ -713,10 +713,11 @@ class CezTableImage extends Cezpdf
             $CezShowimageParameter = new CezShowimageParameter();
             $params = $CezShowimageParameter->create($matches[1][$key]);
             if ($params->getHeight() > 0) {
-                $height = $height + $params->getHeight();
+                $imageHeight = $params->getHeight();
             } else {
-                $height = $height + $params->getOriginalHeight();
+                $imageHeight = $params->getOriginalHeight();
             }
+            $height = $height + max($imageHeight, $params->getBoxHeight());
         }
 
         return $height;
@@ -822,8 +823,12 @@ class CezTableImage extends Cezpdf
                     $width = ($maxheight * $width) / $height;
                     $height = $maxheight;
                 }
+                $boxHeight = $params->getBoxHeight();
+                if ($boxHeight > $height) {  // centre the image vertically in the box
+                    $currenty = $currenty - ($boxHeight - $height) / 2;
+                }
                 $currenty = $currenty - $height;
-                $imagetag = '<C:showimage:'.$params->getFilename().' '.round($width).' '.round($height).' '.$currenty.'>';
+                $imagetag = '<C:showimage:'.$params->getFilename().' '.round($width).' '.round($height).' '.$currenty.($boxHeight > 0 ? ' '.round($boxHeight) : '').'>';
             } else {
                 $imagetag = '';
             }
@@ -884,6 +889,8 @@ class CezShowimageParameter
 
     public $positionX = 0;
     public $positionY = 0;
+    /** optional 5th tag parameter: height of the box the image is centred vertically in (e.g. the table row) */
+    public $boxHeight = 0;
 
     /**
      * gets the image width.
@@ -950,6 +957,11 @@ class CezShowimageParameter
         return $this->positionY;
     }
 
+    public function getBoxHeight()
+    {
+        return $this->boxHeight;
+    }
+
     public function _parse($param = '')
     {
         $params = explode(' ', $param);
@@ -976,6 +988,10 @@ class CezShowimageParameter
 
         if (isset($params[3]) && $params[3] > 0) {
             $this->positionY = $params[3];
+        }
+
+        if (isset($params[4]) && $params[4] > 0) {
+            $this->boxHeight = $params[4];
         }
 
         $_imagesize = getimagesize($this->filename);

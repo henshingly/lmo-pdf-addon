@@ -120,7 +120,8 @@ class PdfStyledTable extends CezTableImage
         continue;
       }
       $maxHeight=0;
-      foreach ($row as $cell) {
+      $cellImages=array();
+      foreach ($row as $key => $cell) {
         if (!is_string($cell) || !preg_match_all($pattern, $cell, $matches, PREG_SET_ORDER)) {
           continue;
         }
@@ -140,10 +141,19 @@ class PdfStyledTable extends CezTableImage
             $height=(float)$origHeight;
           }
           $maxHeight=max($maxHeight, $height);
+          $cellImages[$key][]=array($match[0], $file, $height);
         }
       }
       if ($maxHeight <= 0) {
         continue;
+      }
+      foreach ($cellImages as $key => $images) {  //centre smaller icons in the row height, too
+        if (count($images) == 1 && $images[0][2] < $maxHeight) {
+          $info=$sizes[$images[0][1]];
+          $height=$images[0][2];
+          $width=$info[1] > 0 ? round($height/$info[1]*$info[0]) : 0;
+          $row[$key]=str_replace($images[0][0], '<C:showimage:'.urlencode($images[0][1]).' '.$width.' '.round($height).' 0 '.round($maxHeight).'>', $row[$key]);
+        }
       }
       foreach ($row as $key => $cell) {
         if (is_scalar($cell) && strpos((string)$cell, '<C:showimage:') === false) {  //numbers are scalars, too
