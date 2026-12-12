@@ -1,4 +1,6 @@
 <?php
+require_once(PATH_TO_ADDONDIR . '/pdf/lmo-pdfbutton.inc.php');
+
 /** This file is part of PDF Addon for LMO 4.
   * Copyright © 2017 by Dietmar Kersting
   *
@@ -53,12 +55,7 @@ if ($einsavehtml==1) {
 <?php
     if (file_exists(PATH_TO_ADDONDIR."/pdf/pdf-tabelle.php")) {
 ?>
-              <!-- Opens the PDF in a new tab (no Bootstrap/JavaScript needed) -->
-              <form method="get" action="<?php echo URL_TO_LMO; ?>/addon/pdf/pdf-tabelle.php" target="_blank" style="display:inline">
-                <input type="hidden" name="file" value="<?php echo htmlspecialchars($file, ENT_QUOTES); ?>">
-                <input type="hidden" name="st" value="<?php echo (int)$st; ?>">
-                <button type="submit" class="custom-btn btn-pdf1"><?php echo $text['pdf'][2]; ?></button>
-              </form>
+              <?php lmoPdfButton('pdf-tabelle.php', ['file' => $file, 'st' => (int)$st], lmoPdfLabel(108, 2), $text['pdf'][2]); ?>
 <?php
     }
 ?>
@@ -67,11 +64,7 @@ if ($einsavehtml==1) {
 <?php
     if (file_exists(PATH_TO_ADDONDIR . "/pdf/pdf-spielplan.php")) {
 ?>
-              <!-- Opens the PDF in a new tab (no Bootstrap/JavaScript needed) -->
-              <form method="get" action="<?php echo URL_TO_LMO; ?>/addon/pdf/pdf-spielplan.php" target="_blank" style="display:inline">
-                <input type="hidden" name="file" value="<?php echo htmlspecialchars($file, ENT_QUOTES); ?>">
-                <button type="submit" class="custom-btn btn-pdf1"><?php echo $text['pdf'][0]; ?></button>
-              </form>
+              <?php lmoPdfButton('pdf-spielplan.php', ['file' => $file], lmoPdfLabel(107, 0), $text['pdf'][0]); ?>
 <?php
     }
 ?>

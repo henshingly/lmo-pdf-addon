@@ -1,4 +1,6 @@
 <?php
+require_once(PATH_TO_ADDONDIR . '/pdf/lmo-pdfbutton.inc.php');
+
 /** This file is part of PDF Addon for LMO 4.
   * Copyright © 2017 by Dietmar Kersting
   *
@@ -52,12 +54,7 @@ if($lmtype==0 && $plan==1) {
 <?php
   if (file_exists(PATH_TO_ADDONDIR."/pdf/pdf-teamplan.php")) {
 ?>
-      <!-- Opens the PDF in a new tab (no Bootstrap/JavaScript needed) -->
-      <form method="get" action="<?php echo URL_TO_LMO; ?>/addon/pdf/pdf-teamplan.php" target="_blank" style="display:inline">
-        <input type="hidden" name="file" value="<?php echo htmlspecialchars($file, ENT_QUOTES); ?>">
-        <input type="hidden" name="selteam" value="<?php echo (int)$selteam; ?>">
-        <button type="submit" class="custom-btn btn-pdf1"><?php echo $text['pdf'][100]?></button>
-      </form>
+      <?php lmoPdfButton('pdf-teamplan.php', ['file' => $file, 'selteam' => (int)$selteam], lmoPdfLabel(104, 100), $text['pdf'][101]); ?>
 <?php
   }
 ?>    </td>
