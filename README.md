@@ -4,14 +4,14 @@
 Dieses PDF Addon Paket enthält den offiziellen GIT-Klon der R&OS PHP PDF-Klasse und 3 PDF Addons verschiedener Autoren
 1.  <a target="_blank" href="https://github.com/rospdf/pdf-php/">ROS PHP Pdf creation class</a> enthält die Source Dateien der PDF-Klasse
 	
-2. <a target="_blank" href="https://www.liga-manager-online.de/homepage/homepage/addons/pdf-spielplan.html/">PDF Spielplan von timme</a> enthält unter anderem die PDF Ausgabedateien pdf-spielplan.php und pdf-tabelle.php
+2. <a target="_blank" href="https://www.liga-manager-online.org/lmo/help/index.html#addon-pdf-schedule">PDF Spielplan von timme</a> enthält unter anderem die PDF Ausgabedateien pdf-spielplan.php und pdf-tabelle.php
 
-3. <a target="_blank" href="https://www.liga-manager-online.de/homepage/homepage/addons/teamplan.html/">PDF Teamplan von plastic</a> enthält unter anderem die PDF Ausgabedatei pdf-teamplan.php
+3. <a target="_blank" href="https://www.liga-manager-online.org/lmo/help/index.html#addon-team-schedule">PDF Teamplan von plastic</a> enthält unter anderem die PDF Ausgabedatei pdf-teamplan.php
 
-4. <a target="_blank" href="https://www.liga-manager-online.de/homepage/homepage/addons/teamvergleich.html/">PDF Teamvergleich von plastic</a> enthält unter anderem die PDF Ausgabedatei stats_viewp.php
+4. <a target="_blank" href="https://www.liga-manager-online.org/lmo/help/index.html#addon-team-comparison">PDF Teamvergleich von plastic</a> enthält unter anderem die PDF Ausgabedatei stats_viewp.php
 
 Dieses Paket wurde von mir neu geschnürt um diverse festgestellte Bugs zu entfernen und die Möglichkeit der Sprachauswahl aller Dateien zu gewährleisten.
-Ich muss außerdem zugeben das ich nicht den originalen <a href="https://www.liga-manager-online.de/homepage/homepage/download/">LMO 4.0.2a</a>,
+Ich muss außerdem zugeben das ich nicht den originalen LMO 4.0.2a,
 von der Webseite www.liga-manager-online.de, genommen habe. Sondern den LMO mit PHP8 Unterstützung aus meinem <a target="_blank" href="https://github.com/henshingly/lmo_php8">Repositories</a>.
 Außerdem wurde noch die Verwendbarkeit der Addons unter PHP8 getestet. Bei mir lief es auch unter PHP Version 8.2.4.
 Also alle hier beschriebenen Einstellungen und Codeänderungen beziehen sich auf die <u>LMO_PHP8</u> Version 4.2.0 oder höher (Mindestanforderung für die Installation dieses Addons).
@@ -94,7 +94,7 @@ Changelog
 
 2.2
   16.12.2012
-  - Anpassungen der Originalen PDF Addons aus dem Forum des <a target="_blank" href="https://www.liga-manager-online.de/lmo-forum/">LMO</a>.
+  - Anpassungen der Originalen PDF Addons aus dem Forum des <a target="_blank" href="https://www.liga-manager-online.org/forum/viewforum.php?f=1">LMO</a>.
 
 R&OS PHP PDF Class
 Die R&OS Pdf-Klasse wird verwendet um PDF-Dokumente mit PHP zu erzeugen. Dabei werden keine zusätzlichen Module oder Erweiterungen installiert.
