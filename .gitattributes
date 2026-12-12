@@ -1,0 +1,10 @@
+# Release/ZIP download (git archive): only the folders that are copied into the LMO root
+/* export-ignore
+/addon -export-ignore
+/addon/** -export-ignore
+/config -export-ignore
+/config/** -export-ignore
+/img -export-ignore
+/img/** -export-ignore
+/lang -export-ignore
+/lang/** -export-ignore
