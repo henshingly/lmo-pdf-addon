@@ -40,6 +40,66 @@ if ($file === '') {
   pdfError((string)($_GET['file'] ?? ''), isset($_GET['file']) ? 404 : 400);
 }
 
+/**
+ * Outputs the collected games of one half season as ONE table (so the columns are aligned over all rows).
+ *
+ * @param object $pdf        PDF object
+ * @param array  $rows       games (Datum, Zeit, Heim, Gast, Result); is emptied afterwards
+ * @param string $title      heading above the table
+ * @param int    $titleSize  font size of the heading
+ * @param int    $fontSize   font size of the table
+ * @param array  $widths     column widths of the classic design (Datum, Zeit, Team, Result)
+ * @param float  $totalWidth page width
+ * @param float  $totalHeight page height
+ */
+function pdfTeamplanFlush($pdf, array &$rows, $title, $titleSize, $fontSize, array $widths, $totalWidth, $totalHeight)
+{
+  global $text;
+  if (count($rows) === 0) {
+    return;
+  }
+  if (pdfModern()) {
+    $pdf->ezSetY($totalHeight-72);
+    $pdf->ezText($title, $titleSize, array('justification'=>'centre'));
+    $pdf->ezSetDy(-8);
+    $head=array($text['pdf'][8], $text[549], $text[41], $text['pdf'][6], $text['pdf'][9]);
+    $data=array();
+    foreach ($rows as $row) {
+      $data[]=array(
+        $head[0] => $row['Datum'],
+        $head[1] => $row['Zeit'],
+        $head[2] => $row['Heim'],
+        $head[3] => preg_replace('/^-\s+/', '', $row['Gast']),
+        $head[4] => $row['Result']);
+    }
+    $pdf->ezTable($data, '', '', array(
+      'fontSize'      => $fontSize,
+      'titleFontSize' => $fontSize,
+      'cols'          => array(
+        $head[0] => array('justification'=>'left'),
+        $head[1] => array('justification'=>'left'),
+        $head[2] => array('justification'=>'right'),
+        $head[3] => array('justification'=>'left'),
+        $head[4] => array('justification'=>'right'))));
+  } else {
+    $pdf->addText($totalWidth/2-80, $totalHeight-85, $titleSize, $title);
+    $pdf->ezSetY($totalHeight-105);
+    $pdf->ezTable($rows, '', '', array(
+      'xPos'          => 'center',
+      'fontSize'      => $fontSize,
+      'showHeadings'  => 0,
+      'shaded'        => 0,
+      'showLines'     => 0,
+      'cols'          => array(
+        'Datum'  => array('width'=>$widths[0], 'justification'=>'left'),
+        'Zeit'   => array('width'=>$widths[1], 'justification'=>'left'),
+        'Heim'   => array('width'=>$widths[2], 'justification'=>'right'),
+        'Gast'   => array('width'=>$widths[2]),
+        'Result' => array('width'=>$widths[3], 'justification'=>'right'))));
+  }
+  $rows=array();
+}
+
 $pdfround="";
 $Team_Name="";
 
@@ -109,6 +169,17 @@ if ($file <> '') {
       $pdf->ezText($text['24'],16,array('justification'=>'centre'));
     } elseif ($selteam >= 1) {
       $sortedGames=$liga->gamesSorted($pdfanzeige);
+      $tpRows=array();
+      $tpTitle='';
+      if ($pdfformat==1) {
+        $tpTitleSize=$tp_port_tfontsize;
+        $tpFontSize=$tp_port_fontsize;
+        $tpWidths=array($pdf_tp_port_Datum, $pdf_tp_port_Zeit, $pdf_tp_port_Team, $pdf_tp_port_Result);
+      } else {
+        $tpTitleSize=$tp_land_tfontsize;
+        $tpFontSize=$tp_land_fontsize;
+        $tpWidths=array($pdf_tp_land_Datum, $pdf_tp_land_Zeit, $pdf_tp_land_Team, $pdf_tp_land_Result);
+      }
       $pdf->ezSetY($Total_Height-105);
       foreach ($sortedGames as $game) {
         $partie=&$game['partie'];
@@ -123,6 +194,7 @@ if ($file <> '') {
         if (($partie->heim->nr ?? 0)==$selteam) {
           $Team_Name=($partie->heim->name ?? '');
           if ($pdfserie==1 and $game['spieltag']->nr === $runde/2+1) {
+            pdfTeamplanFlush($pdf, $tpRows, $tpTitle, $tpTitleSize, $tpFontSize, $tpWidths, $Total_Width, $Total_Height);
             $pdf->ezNewPage();
             $pdfround=$text['pdf'][106];
             $pdf->ezSetY($Total_Height-105);
@@ -196,6 +268,7 @@ if ($file <> '') {
           if (($partie->gast->nr ?? 0) ==$selteam) {
             $Team_Name=($partie->gast->name ?? '');
             if ($pdfserie==1 and $game['spieltag']->nr === $runde/2+1) {
+              pdfTeamplanFlush($pdf, $tpRows, $tpTitle, $tpTitleSize, $tpFontSize, $tpWidths, $Total_Width, $Total_Height);
               $pdf->ezNewPage();
               $pdfround=$text['pdf'][106];
               $pdf->ezSetY($Total_Height-105);
@@ -268,45 +341,13 @@ if ($file <> '') {
           }
         }
         if ($pdfserie == 0) $pdfround=$text['pdf'][104];
-/**
-        * Start Output
-        * $pdfformat==1 is portrait format. $pdfformat==0 is landscape format
-        * fontSize and the other values are controlled in the admin menu
-**/
-        if ($pdfformat==1) {
-          $pdf->addText($Total_Width/2-80,$Total_Height-85,$tp_port_tfontsize,$pdfround." - ".$Team_Name);
-          $pdf->ezTable($pdfSpieltag,'','',array(
-              'xPos'          =>  'center',
-              'fontSize'      =>  $tp_port_fontsize,
-              'showHeadings'  =>  0,
-              'shaded'        =>  0,
-              'showLines'     =>  0,
-              'cols'          =>  array(
-                  'Datum'   =>  array('width'=>$pdf_tp_port_Datum,'justification'=>'left'),
-                  'Zeit'    =>  array('width'=>$pdf_tp_port_Zeit,'justification'=>'center'),
-                  'Heim'    =>  array('width'=>$pdf_tp_port_Team,'justification'=>'right'),
-                  'Gast'    =>  array('width'=>$pdf_tp_port_Team),
-                  'Result'  =>  array('width'=>$pdf_tp_port_Result,'justification'=>'center')
-              )
-          ));
-        } else {
-          $pdf->addText(($Total_Width/2)-100,$Total_Height-85,$tp_land_tfontsize,$pdfround." - ".$Team_Name);
-          $pdf->ezTable($pdfSpieltag,'','',array(
-              'xPos'          =>  'center',
-              'fontSize'      =>  $tp_land_fontsize,
-              'showHeadings'  =>  0,
-              'shaded'        =>  0,
-              'showLines'     =>  0,
-              'cols'          =>  array(
-                  'Datum'   =>  array('width'=>$pdf_tp_land_Datum,'justification'=>'left'),
-                  'Zeit'    =>  array('width'=>$pdf_tp_land_Zeit,'justification'=>'center'),
-                  'Heim'    =>  array('width'=>$pdf_tp_land_Team,'justification'=>'right'),
-                  'Gast'    =>  array('width'=>$pdf_tp_land_Team),
-                  'Result'  =>  array('width'=>$pdf_tp_land_Result,'justification'=>'center')
-              )
-          ));
+        // collect the game; the table is output per half season (see pdfTeamplanFlush)
+        if (count($pdfSpieltag) > 0) {
+          $tpRows[]=$pdfSpieltag[0];
+          $tpTitle=$pdfround." - ".$Team_Name;
         }
       }
+      pdfTeamplanFlush($pdf, $tpRows, $tpTitle, $tpTitleSize, $tpFontSize, $tpWidths, $Total_Width, $Total_Height);
     }
   } else {
     pdfError($file, 500);
