@@ -105,6 +105,55 @@ class PdfStyledTable extends CezTableImage
   /** @var bool true: the column widths are calculated from the content (ignores the widths in the options) */
   public $autoColumnWidths=false;
 
+  /**
+   * Cells without a team icon get an invisible image of the same height as the icons in the row.
+   * Otherwise the row is higher only because of the icon and the other cells (date, time, result)
+   * stick to the top while the team names sit at the bottom.
+   */
+  protected function equalizeIconRows(array &$data)
+  {
+    static $sizes=array();
+    $pattern='/<C:showimage:(\\S+)((?:\\s+\\d+)*)>/';
+    $blank=urlencode(PATH_TO_IMGDIR.'/pdf/blank.png');  // local path: keeps the PNG transparency (URLs are converted to JPEG)
+    foreach ($data as &$row) {
+      if (!is_array($row)) {
+        continue;
+      }
+      $maxHeight=0;
+      foreach ($row as $cell) {
+        if (!is_string($cell) || !preg_match_all($pattern, $cell, $matches, PREG_SET_ORDER)) {
+          continue;
+        }
+        foreach ($matches as $match) {
+          $numbers=preg_split('/\\s+/', trim($match[2]), -1, PREG_SPLIT_NO_EMPTY);
+          $file=urldecode($match[1]);
+          if (!isset($sizes[$file])) {
+            $info=@getimagesize($file);
+            $sizes[$file]=is_array($info) && $info[0] > 0 ? array($info[0], $info[1]) : array(0, 0);
+          }
+          list($origWidth, $origHeight)=$sizes[$file];
+          if (isset($numbers[1]) && $numbers[1] > 0) {
+            $height=(float)$numbers[1];
+          } elseif (isset($numbers[0]) && $numbers[0] > 0 && $origWidth > 0) {
+            $height=$numbers[0]/$origWidth*$origHeight;
+          } else {
+            $height=(float)$origHeight;
+          }
+          $maxHeight=max($maxHeight, $height);
+        }
+      }
+      if ($maxHeight <= 0) {
+        continue;
+      }
+      foreach ($row as $key => $cell) {
+        if (is_string($cell) && strpos($cell, '<C:showimage:') === false) {
+          $row[$key]=$cell.'<C:showimage:'.$blank.' 1 '.round($maxHeight).'>';
+        }
+      }
+    }
+    unset($row);
+  }
+
   public function ezTable(&$data, $cols = '', $title = '', $options = '')
   {
     if (pdfModern()) {
@@ -118,6 +167,7 @@ class PdfStyledTable extends CezTableImage
         unset($cell);
       }
       unset($row);
+      $this->equalizeIconRows($data);
       if ($this->autoColumnWidths && isset($options['cols']) && is_array($options['cols'])) {
         foreach ($options['cols'] as $name => $column) {
           unset($options['cols'][$name]['width']);
