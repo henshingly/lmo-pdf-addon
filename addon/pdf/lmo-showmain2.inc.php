@@ -53,22 +53,12 @@ if ($einsavehtml==1) {
 <?php
     if (file_exists(PATH_TO_ADDONDIR."/pdf/pdf-tabelle.php")) {
 ?>
-              <!-- Trigger the modal with a button -->
-              <button type="button" class="custom-btn btn-pdf1" data-toggle="modal" data-target="#pdfModal_Matchday"><?php echo $text['pdf'][2]; ?></button>
-              <!-- PDF Modal -->
-              <div class="modal fade" id="pdfModal_Matchday" tabindex="-1" role="dialog" aria-labelledby="pdfModalTitle" style="display: none;" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
-                  <div class="modal-content">
-                    <div class="modal-header">
-                      <h5 class="modal-title" id="pdfModalTitle"><?php echo $text['pdf'][108]?></h5>
-                      <button type="button" class="custom-btn btn-pdf1" data-dismiss="modal"><?php echo $text['pdf'][290]?></button>
-                    </div>
-                    <div class="modal-body">
-                      <embed src="<?php echo URL_TO_LMO."/addon/pdf/pdf-tabelle.php?file=".rawurlencode($file)."&amp;st=".(int)$st; ?>" frameborder="0" width="100%" height="500px">
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <!-- Opens the PDF in a new tab (no Bootstrap/JavaScript needed) -->
+              <form method="get" action="<?php echo URL_TO_LMO; ?>/addon/pdf/pdf-tabelle.php" target="_blank" style="display:inline">
+                <input type="hidden" name="file" value="<?php echo htmlspecialchars($file, ENT_QUOTES); ?>">
+                <input type="hidden" name="st" value="<?php echo (int)$st; ?>">
+                <button type="submit" class="custom-btn btn-pdf1"><?php echo $text['pdf'][2]; ?></button>
+              </form>
 <?php
     }
 ?>
@@ -77,22 +67,11 @@ if ($einsavehtml==1) {
 <?php
     if (file_exists(PATH_TO_ADDONDIR . "/pdf/pdf-spielplan.php")) {
 ?>
-              <!-- Trigger the modal with a button -->
-              <button type="button" class="custom-btn btn-pdf1" data-toggle="modal" data-target="#pdfModal_Schedule"><?php echo $text['pdf'][0]; ?></button>
-              <!-- PDF Modal -->
-              <div class="modal fade" id="pdfModal_Schedule" tabindex="-1" role="dialog" aria-labelledby="pdfModalTitle" style="display: none;" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
-                  <div class="modal-content">
-                    <div class="modal-header">
-                      <h5 class="modal-title" id="pdfModalTitle"><?php echo $text['pdf'][107]?></h5>
-                      <button type="button" class="custom-btn btn-pdf1" data-dismiss="modal"><?php echo $text['pdf'][290]?></button>
-                    </div>
-                    <div class="modal-body">
-                      <embed src="<?php echo URL_TO_LMO."/addon/pdf/pdf-spielplan.php?file=".rawurlencode($file)?>" frameborder="0" width="100%" height="500px">
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <!-- Opens the PDF in a new tab (no Bootstrap/JavaScript needed) -->
+              <form method="get" action="<?php echo URL_TO_LMO; ?>/addon/pdf/pdf-spielplan.php" target="_blank" style="display:inline">
+                <input type="hidden" name="file" value="<?php echo htmlspecialchars($file, ENT_QUOTES); ?>">
+                <button type="submit" class="custom-btn btn-pdf1"><?php echo $text['pdf'][0]; ?></button>
+              </form>
 <?php
     }
 ?>

@@ -52,22 +52,12 @@ if($lmtype==0 && $plan==1) {
 <?php
   if (file_exists(PATH_TO_ADDONDIR."/pdf/pdf-teamplan.php")) {
 ?>
-      <!-- Trigger the modal with a button -->
-      <button type="button" class="custom-btn btn-pdf1" data-toggle="modal" data-target="#myModal_Schedule"><?php echo $text['pdf'][100]?></button>
-      <!-- Modal -->
-      <div class="modal fade" id="myModal_Schedule" tabindex="-1" role="dialog" aria-labelledby="pdfModalTitle" style="display: none;" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title" id="pdfModalTitle"><?php echo $text['pdf'][206]?></h5>
-              <button type="button" class="custom-btn btn-pdf1" data-dismiss="modal"><?php echo $text['pdf'][290]?></button>
-            </div>
-            <div class="modal-body">
-              <embed src="<?php echo URL_TO_LMO."/addon/pdf/pdf-teamplan.php?file=".rawurlencode($file)."&amp;selteam=".(int)$selteam?>" frameborder="0" width="100%" height="500px">
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- Opens the PDF in a new tab (no Bootstrap/JavaScript needed) -->
+      <form method="get" action="<?php echo URL_TO_LMO; ?>/addon/pdf/pdf-teamplan.php" target="_blank" style="display:inline">
+        <input type="hidden" name="file" value="<?php echo htmlspecialchars($file, ENT_QUOTES); ?>">
+        <input type="hidden" name="selteam" value="<?php echo (int)$selteam; ?>">
+        <button type="submit" class="custom-btn btn-pdf1"><?php echo $text['pdf'][100]?></button>
+      </form>
 <?php
   }
 ?>    </td>
