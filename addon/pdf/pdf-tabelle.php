@@ -122,7 +122,7 @@ if ($file <> '') {
 
     $cols=array(
       'pos'                =>  $text['tipp'][205],
-      'team'               =>  $text[124],
+      'team'               =>  $text[281],
       'spiele'             =>  $text[63],
       's'                  =>  $text[34],
       'u'                  =>  $text[35],
