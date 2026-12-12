@@ -108,7 +108,7 @@ class Creport extends Cezpdf {
 }
 
 $project_url = "https://www.vest-sport.de/forum/viewtopic.php?f=11&t=40";
-$project_lmo_url ="https://www.liga-manager-online.de";
+$project_lmo_url ="https://www.liga-manager-online.org/lmo/";
 $pdf_class_url = "https://github.com/rospdf/";
 $project_version = "3.3.0";
 

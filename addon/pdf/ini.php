@@ -53,9 +53,9 @@ if (!defined('VERSION'))       define('VERSION','3.1.6');      //Versionsnummer 
 if (!defined('ADDON_NAMEPDF')) define('ADDON_NAMEPDF','ROS PHP Pdf creation class');
 if (!defined('ADDON_NAMEA'))   define('ADDON_NAMEA','Teamplan');
 if (!defined('ADDON_NAME'))    define('ADDON_NAME','Spielplan');
-if (!defined('VERSlON'))       define('VERSlON',ADDON_NAME." ".VERSION." Addon for <c:alink:http://www.liga-manager-online.de>LMO 4</c:alink> © 2004 by Tim Schumacher");
+if (!defined('VERSlON'))       define('VERSlON',ADDON_NAME." ".VERSION." Addon for <c:alink:https://www.liga-manager-online.org/lmo/>LMO 4</c:alink> © 2004 by Tim Schumacher");
 if (!defined('VERSlONA'))      define('VERSlONA',"© 2005 by <c:alink:http://httipp.bplaced.de>HT</c:alink>");
-if (!defined('TEAM_PLAN'))     define('TEAM_PLAN',ADDON_NAMEA." ".VERSIONA." for <c:alink:http://www.liga-manager-online.de>LMO 4</c:alink> ");
+if (!defined('TEAM_PLAN'))     define('TEAM_PLAN',ADDON_NAMEA." ".VERSIONA." for <c:alink:https://www.liga-manager-online.org/lmo/>LMO 4</c:alink> ");
 if (!defined('PDF_VERSION'))   define('PDF_VERSION',VERSlON);
 if (!defined('PDF_CLASS'))     define('PDF_CLASS',"© <c:alink:https://github.com/rospdf/pdf-php>".ADDON_NAMEPDF."</c:alink> ".VERSIONPDF);
 
