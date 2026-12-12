@@ -456,7 +456,7 @@ echo "          </table>\n";
         </p>
       </div>
 <?php } ?>
-      <p><a target="_blank" href="<?php echo URL_TO_LMO; ?>/help/Deutsch/addons/readme.php" title="<?php echo htmlspecialchars(pdfAdmText('p:199'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($text[312], ENT_QUOTES, 'UTF-8'); ?></a></p>
+      <p><a target="_blank" href="<?php echo URL_TO_LMO; ?>/help/index.html#addon-pdf-schedule" title="<?php echo htmlspecialchars(pdfAdmText('p:199'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($text[312], ENT_QUOTES, 'UTF-8'); ?></a></p>
     </td>
   </tr>
 </table>
