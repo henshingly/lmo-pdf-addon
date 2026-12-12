@@ -111,6 +111,8 @@ if ($file <> '') {
     // Gesamtspielplan der Ligadatei
     $pdf->ezSetY($Total_Height-60);
     $j = 0;
+    $rowsHeight=0;
+    $titleHeight=$pdf->getFontHeight($table_gd_tfontsize)+10;
     foreach($liga->spieltage as $spieltag) {
       if (($liga->options->keyValues['enableGameSort'] ?? '0') == "1") {  //Sorting is active in the league file
         $partien = $spieltag->getPartien("datum");
@@ -139,10 +141,23 @@ if ($file <> '') {
           $pdfSpieltag[]=$pdfPartie;
         }
       }
-      // keep a matchday together on one page; the page break is made by the table itself
-      // (a forced page break plus the spacer text caused empty pages when a page was exactly full)
-      $spTagOptionsSP['protectRows']=count($pdfSpieltag)+1;
+      // keep a matchday together on one page: the space needed is estimated from the last table that
+      // fitted on one page (the row height depends on the icons) and the page is changed beforehand.
+      // (a forced page break plus a spacer text caused empty pages when a page was exactly full)
+      $spTagOptionsSP['protectRows']=1;
+      if ($rowsHeight > 0) {
+        $neededHeight=($rowsHeight*(count($pdfSpieltag)+1))+$titleHeight+20;
+        if ($pdf->y-$neededHeight < $pdf->ez['bottomMargin']) {
+          $pdf->ezNewPage();
+          $pdf->ezSetY($Total_Height-60);
+        }
+      }
+      $yBefore=$pdf->y;
+      $pageBefore=$pdf->ezPageCount;
       $pdf->ezTable($pdfSpieltag,"",$spieltag->nr.". ".$text[2],$spTagOptionsSP);
+      if ($pdf->ezPageCount == $pageBefore) {  //table fitted on one page: remember its height per row
+        $rowsHeight=max($rowsHeight,($yBefore-$pdf->y-$titleHeight)/(count($pdfSpieltag)+1));
+      }
       $pdf->ezSetDy(-15);  //Distance to the next table (does not trigger a page break)
       ++$j;
     }
