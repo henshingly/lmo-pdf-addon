@@ -146,7 +146,7 @@ class PdfStyledTable extends CezTableImage
         continue;
       }
       foreach ($row as $key => $cell) {
-        if (is_string($cell) && strpos($cell, '<C:showimage:') === false) {
+        if (is_scalar($cell) && strpos((string)$cell, '<C:showimage:') === false) {  //numbers are scalars, too
           $row[$key]=$cell.'<C:showimage:'.$blank.' 1 '.round($maxHeight).'>';
         }
       }

@@ -562,7 +562,10 @@ class CezTableImage extends Cezpdf
                                             $just = 'left';
                                         }
 
-                                        $line = $this->addText($pos[$colName], $this->y, $options['fontSize'], $line, $maxWidth[$colName], $just);
+                                        // lines with an image: centre the text vertically to the image instead of
+                                        // letting it sit on the bottom line of the (higher) row
+                                        $textY = ($_image > 0) ? $this->y + $_image / 2 - 0.35 * $options['fontSize'] : $this->y;
+                                        $line = $this->addText($pos[$colName], $textY, $options['fontSize'], $line, $maxWidth[$colName], $just);
                                     }
                                 }
                             }
