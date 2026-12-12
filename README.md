@@ -20,6 +20,20 @@ Also alle hier beschriebenen Einstellungen und Codeänderungen beziehen sich auf
 Changelog
 
 
+4.0.0
+  12.12.2026
+  - Die Schaltflächen "Spieltag", "Ligaspielplan" und "Spielplan" als PDF im modernen Stil mit PDF-Symbol (img/pdf.svg, gemeinsam mit dem Addon Teamvergleich).
+    Die Schaltflächen nutzen ein einfaches Formular statt eines Bootstrap-Modals und funktionieren dadurch auch ohne Bootstrap.
+  - Teamplan: eine Tabelle je Halbserie im modernen Design, Uhrzeit linksbündig, Ergebnis rechtsbündig.
+  - Ligaspielplan: keine leeren Seiten mehr, auch nicht mit Teamicons.
+  - Teamicons: Icon, Teamname, Datum, Uhrzeit, Ergebnis und Zahlen stehen mittig in der Zeilenhöhe (modernes und klassisches Design).
+    Die Icongröße ist die Breite des Icons in Punkten, die Höhe passt sich an.
+  - Admin: Hilfelink auf die neue Hilfeseite, Spaltenbreiten des Teamplans nur noch beim klassischen Design, Hilfetext der Icongröße präzisiert.
+  - Keine Einträge "Page Building" mehr im error_log; lmo.png ohne Interlacing gespeichert (die PDF-Klasse unterstützt kein Interlacing).
+  - Links auf die neue Projektseite https://www.liga-manager-online.org/lmo/ umgestellt.
+  - Kroatische Sprachdatei vollständig, Fehler in der bosnischen Sprachdatei (zusammengezogene Zeilen) behoben.
+  - Neue Datei .gitattributes: ZIP-Download und Release enthalten nur addon, config, img und lang.
+
 3.3.0
   29.11.2026
   - Neues PDF-Design (Option "Design der PDF-Ausgabe" in den globalen Einstellungen, Standard "Modern"; "Klassisch" liefert die bisherige Ausgabe):

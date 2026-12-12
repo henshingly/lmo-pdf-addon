@@ -199,6 +199,8 @@ class PdfStyledTable extends CezTableImage
         'xPos'               => 'centre',
         'xOrientation'       => 'centre',
         'width'              => $this->ez['pageWidth']-$this->ez['leftMargin']-$this->ez['rightMargin']));
+    } else {
+      $this->equalizeIconRows($data);  //classic design: same vertical alignment of rows with icons
     }
     return parent::ezTable($data, $cols, $title, $options);
   }
