@@ -4,11 +4,11 @@
 Dieses PDF Addon Paket enthält 3 PDF Addons verschiedener Autoren (die R&OS PHP PDF-Klasse liefert der LMO ab Version 4.2.0 selbst mit)
 1.  <a target="_blank" href="https://github.com/rospdf/pdf-php/">ROS PHP Pdf creation class</a> enthält die Source Dateien der PDF-Klasse
 	
-2. <a target="_blank" href="https://www.liga-manager-online.org/lmo/help/index.html#addon-pdf-schedule">PDF Spielplan von timme</a> enthält unter anderem die PDF Ausgabedateien pdf-spielplan.php und pdf-tabelle.php
+2. <a target="_blank" href="https://liga-manager-online.github.io/#addon-pdf-schedule">PDF Spielplan von timme</a> enthält unter anderem die PDF Ausgabedateien pdf-spielplan.php und pdf-tabelle.php
 
-3. <a target="_blank" href="https://www.liga-manager-online.org/lmo/help/index.html#addon-team-schedule">PDF Teamplan von plastic</a> enthält unter anderem die PDF Ausgabedatei pdf-teamplan.php
+3. <a target="_blank" href="https://liga-manager-online.github.io/#addon-team-schedule">PDF Teamplan von plastic</a> enthält unter anderem die PDF Ausgabedatei pdf-teamplan.php
 
-4. <a target="_blank" href="https://www.liga-manager-online.org/lmo/help/index.html#addon-team-comparison">PDF Teamvergleich von plastic</a> enthält unter anderem die PDF Ausgabedatei stats_viewp.php
+4. <a target="_blank" href="https://liga-manager-online.github.io/#addon-team-comparison">PDF Teamvergleich von plastic</a> enthält unter anderem die PDF Ausgabedatei stats_viewp.php
 
 Dieses Paket wurde von mir neu geschnürt um diverse festgestellte Bugs zu entfernen und die Möglichkeit der Sprachauswahl aller Dateien zu gewährleisten.
 Ich muss außerdem zugeben das ich nicht den originalen LMO 4.0.2a,
