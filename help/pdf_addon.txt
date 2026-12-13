@@ -101,6 +101,7 @@ Im Adminmenü steht der Punkt "PDF-Design" (nur für den Voll-Admin). Alle Einst
   - PDF-Schaltflächen mit Symbol, Teamplan als moderne Tabelle, keine leeren Seiten im Ligaspielplan.
   - Icon, Teamname und Zahlen stehen mittig in der Zeile; die Icongröße ist die Breite in Punkten.
   - Links auf die neue Projektseite, kroatische Sprachdatei vollständig, kein error_log-Eintrag mehr durch lmo.png.
+  - Schlankere PDF-Klassenbibliothek (nicht benutzte Schriftdateien entfernt, 5,2 MB auf 0,7 MB).
 
 3<3.3.0>
   29.11.2026

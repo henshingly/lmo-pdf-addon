@@ -27,6 +27,7 @@ Changelog
   - Ligaspielplan: keine leeren Seiten mehr, auch nicht mit Teamicons.
   - Teamicons: Icon, Teamname, Datum, Uhrzeit, Ergebnis und Zahlen stehen mittig in der Zeilenhöhe (modernes und klassisches Design).
     Die Icongröße ist die Breite des Icons in Punkten, die Höhe passt sich an.
+  - Schlankere PDF-Klassenbibliothek: nicht benutzte Schriftdateien (alte php_*.afm-Zwischenspeicher, TrueType-Schriften) entfernt, der Ordner fonts schrumpft von 5,2 MB auf 0,7 MB. Die Schriftauswahl im Admin zeigt nur noch die 14 Standardschriften.
   - Admin: Hilfelink auf die neue Hilfeseite, Spaltenbreiten des Teamplans nur noch beim klassischen Design, Hilfetext der Icongröße präzisiert.
   - Keine Einträge "Page Building" mehr im error_log; lmo.png ohne Interlacing gespeichert (die PDF-Klasse unterstützt kein Interlacing).
   - Links auf die neue Projektseite https://www.liga-manager-online.org/lmo/ umgestellt.
