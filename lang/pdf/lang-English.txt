@@ -140,3 +140,4 @@
 308=Test output
 309=Shows the PDF output with the saved settings. Please save first.
 310=Table and matchday
+311=Help as PDF

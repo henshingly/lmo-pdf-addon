@@ -46,24 +46,10 @@ error_reporting(E_ALL);
 date_default_timezone_set('Europe/Berlin');
 
 /*
- * Erzeugt die Anleitung readme.pdf aus help/pdf_addon.txt (Werkzeug für den Autor, nicht für den Betrieb).
- *
- * Aufruf auf der Kommandozeile:
- *   php help/readme.php /pfad/zum/lmo [ausgabe.pdf]
- * Das LMO-Verzeichnis (mit init.php) muss das Addon (addon/pdf) und die Bilder (img/pdf) enthalten.
- * Ohne Ausgabedatei wird readme.pdf neben diese Datei geschrieben.
+ * Anleitung des PDF-Addons als PDF: wird bei jedem Aufruf aus addon/pdf/pdf_addon.txt erzeugt.
+ * Aufruf: <LMO>/addon/pdf/pdf-hilfe.php (Link im Adminbereich unter "PDF-Design").
  */
-if (PHP_SAPI !== 'cli') {
-    exit('Nur auf der Kommandozeile ausführen: php readme.php /pfad/zum/lmo [ausgabe.pdf]');
-}
-$lmoDir = rtrim($argv[1] ?? '', '/\\');
-if ($lmoDir === '' || !is_file($lmoDir.'/init.php')) {
-    exit("Bitte das LMO-Verzeichnis mit der init.php angeben.\n");
-}
-$outFile = $argv[2] ?? dirname(__DIR__).'/readme.pdf';
-chdir($lmoDir);
-$_SERVER['PHP_SELF'] = '/readme.php';
-require_once($lmoDir.'/init.php');
+require_once(dirname(__FILE__).'/../../init.php');
 require_once(PATH_TO_ADDONDIR."/pdf/ini.php");
 
 class Creport extends Cezpdf {
@@ -113,11 +99,7 @@ $pdf_class_url = "https://github.com/rospdf/";
 $project_version = "4.0.0";
 
 $pdf = new Creport('a4','portrait', 'none', null);
-// to test on windows xampp
-if(strpos(PHP_OS, 'WIN') !== false){
-    $pdf->tempPath = PATH_TO_LMO.'/output';
-}
-$start = microtime(true);
+$pdf->tempPath = PATH_TO_LMO.'/output';
 
 $pdf->allowedTags .= '|uline|rf:?.*?|dots:[0-9]+';
 
@@ -178,6 +160,9 @@ $pdf->selectFont($mainFont);
 //-----------------------------------------------------------
 // load up the document content
 $data=file(__DIR__.'/pdf_addon.txt');
+if ($data === false) {
+  pdfError('pdf_addon.txt', 404);
+}
 
 $pdf->ezNewPage();
 
@@ -300,7 +285,6 @@ foreach($contents as $k=>$v){
 }
 $pdf->restoreState();
 
-file_put_contents($outFile, $pdf->ezOutput());
-echo 'Geschrieben: '.$outFile.' ('.round(microtime(true) - $start, 2)." s)\n";
+$pdf->ezStream(['Content-Disposition'=>'LMO-PDF-Addon-Anleitung.pdf']);
 
 ?>

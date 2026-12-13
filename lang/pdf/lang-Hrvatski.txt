@@ -140,3 +140,4 @@
 308=Probni ispis
 309=Prikazuje PDF ispis sa spremljenim postavkama. Prvo spremite.
 310=Tablica i kolo
+311=Pomoć kao PDF

@@ -1,5 +1,5 @@
-# this is the text which will end up within readme.pdf, when processed
-# by readme.php.
+# this is the text which will end up within the PDF manual, when processed
+# by pdf-hilfe.php.
 #
 # the syntax being used is fairly obvious:
 #

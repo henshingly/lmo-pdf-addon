@@ -27,6 +27,7 @@ Changelog
   - Ligaspielplan: keine leeren Seiten mehr, auch nicht mit Teamicons.
   - Teamicons: Icon, Teamname, Datum, Uhrzeit, Ergebnis und Zahlen stehen mittig in der Zeilenhöhe (modernes und klassisches Design).
     Die Icongröße ist die Breite des Icons in Punkten, die Höhe passt sich an.
+  - Neue Anleitung als PDF: addon/pdf/pdf-hilfe.php erzeugt sie bei jedem Aufruf aus addon/pdf/pdf_addon.txt (Link "Hilfe als PDF" im Admin); die Dateien help/readme.php und readme.pdf entfallen.
   - Die PDF-Klassenbibliothek (R&OS pdf-php, addon/classlib/classes/pdf) gehört nicht mehr zum Paket, sie wird ab LMO 4.2.0 mit dem LMO ausgeliefert. Das Addon funktioniert deshalb erst ab LMO 4.2.0. Die Schriftauswahl im Admin zeigt nur noch die 14 Standardschriften.
   - Admin: Hilfelink auf die neue Hilfeseite, Spaltenbreiten des Teamplans nur noch beim klassischen Design, Hilfetext der Icongröße präzisiert.
   - Keine Einträge "Page Building" mehr im error_log; lmo.png ohne Interlacing gespeichert (die PDF-Klasse unterstützt kein Interlacing).
@@ -144,4 +145,4 @@ Mit "Standardwerte" wird alles zurückgesetzt; über die Links zur Testausgabe l
 Die Werte liegen in config/pdf/cfg.txt.
 
 Anleitung als PDF
-Die Datei readme.pdf wird aus help/pdf_addon.txt erzeugt:  php help/readme.php /pfad/zum/lmo
+Die Anleitung als PDF wird bei jedem Aufruf aus addon/pdf/pdf_addon.txt erzeugt (addon/pdf/pdf-hilfe.php, Link "Hilfe als PDF" im Adminbereich unter "PDF-Design"). Zum Ändern genügt es, die Textdatei zu bearbeiten.

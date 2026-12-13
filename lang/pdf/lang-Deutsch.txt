@@ -141,3 +141,4 @@
 308=Testausgabe
 309=Zeigt die PDF-Ausgabe mit den gespeicherten Einstellungen. Bitte zuerst speichern.
 310=Tabelle und Spieltag
+311=Hilfe als PDF
