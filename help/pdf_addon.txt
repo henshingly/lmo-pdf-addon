@@ -17,7 +17,7 @@
 # <b></b> <i></i> can be used within the text with gleeful abandon
 1<Einführung>
 
-Dieses Paket enthält die PDF-Ausgabe für den Liga Manager Online (LMO) und die R&OS PHP PDF-Klasse (<c:alink:https://github.com/rospdf/pdf-php/>R&OS pdf-php</c:alink>), mit der die PDF-Dateien erzeugt werden. Es besteht aus drei Ausgaben:
+Dieses Paket enthält die PDF-Ausgabe für den Liga Manager Online (LMO); die R&OS PHP PDF-Klasse (<c:alink:https://github.com/rospdf/pdf-php/>R&OS pdf-php</c:alink>), mit der die PDF-Dateien erzeugt werden, liefert der LMO ab Version 4.2.0 selbst mit. Es besteht aus drei Ausgaben:
 
     1. PDF Tabelle und Spieltag (pdf-tabelle.php) von Tim Schumacher (timme)
     2. PDF Spielplan der ganzen Liga (pdf-spielplan.php) von Torsten Hofmann
@@ -101,7 +101,7 @@ Im Adminmenü steht der Punkt "PDF-Design" (nur für den Voll-Admin). Alle Einst
   - PDF-Schaltflächen mit Symbol, Teamplan als moderne Tabelle, keine leeren Seiten im Ligaspielplan.
   - Icon, Teamname und Zahlen stehen mittig in der Zeile; die Icongröße ist die Breite in Punkten.
   - Links auf die neue Projektseite, kroatische Sprachdatei vollständig, kein error_log-Eintrag mehr durch lmo.png.
-  - Schlankere PDF-Klassenbibliothek (nicht benutzte Schriftdateien entfernt, 5,2 MB auf 0,7 MB).
+  - PDF-Klassenbibliothek nicht mehr im Paket; sie kommt ab LMO 4.2.0 mit dem LMO (das Addon läuft erst ab LMO 4.2.0).
 
 3<3.3.0>
   29.11.2026
@@ -134,4 +134,4 @@ Im Adminmenü steht der Punkt "PDF-Design" (nur für den Voll-Admin). Alle Einst
 
 1<R&OS PHP PDF Class>
 
-Die R&OS PDF-Klasse erzeugt PDF-Dokumente mit PHP, ohne dass zusätzliche Module installiert werden müssen. Sie besteht aus der Basisklasse Cpdf.php und der Hilfsklasse Cezpdf.php für Tabellen, Hintergründe und Seitenzahlen. Die Klasse unterstützt UTF-8. Die Version 0.12.67 liegt unverändert im Paket (Lizenz MIT, siehe Lizenzdatei), nur die include-Pfade verwenden __DIR__.
+Die R&OS PDF-Klasse erzeugt PDF-Dokumente mit PHP, ohne dass zusätzliche Module installiert werden müssen. Sie besteht aus der Basisklasse Cpdf.php und der Hilfsklasse Cezpdf.php für Tabellen, Hintergründe und Seitenzahlen. Die Klasse unterstützt UTF-8. Die Version 0.12.67 wird ab LMO 4.2.0 mit dem LMO ausgeliefert (Lizenz MIT, siehe Lizenzdatei im Ordner addon/classlib/classes/pdf).

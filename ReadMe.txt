@@ -1,6 +1,6 @@
 # PDF-Addons
 
-Dieses PDF Addon Paket enthält den offiziellen GIT-Klon der R&OS PHP PDF-Klasse und 3 PDF Addons verschiedener Autoren
+Dieses PDF Addon Paket enthält 3 PDF Addons verschiedener Autoren (die R&OS PHP PDF-Klasse liefert der LMO ab Version 4.2.0 selbst mit)
 1.  <a target="_blank" href="https://github.com/rospdf/pdf-php/">ROS PHP Pdf creation class</a> enthält die Source Dateien der PDF-Klasse
 	
 2. <a target="_blank" href="https://www.liga-manager-online.org/lmo/help/index.html#addon-pdf-schedule">PDF Spielplan von timme</a> enthält unter anderem die PDF Ausgabedateien pdf-spielplan.php und pdf-tabelle.php
@@ -27,7 +27,7 @@ Changelog
   - Ligaspielplan: keine leeren Seiten mehr, auch nicht mit Teamicons.
   - Teamicons: Icon, Teamname, Datum, Uhrzeit, Ergebnis und Zahlen stehen mittig in der Zeilenhöhe (modernes und klassisches Design).
     Die Icongröße ist die Breite des Icons in Punkten, die Höhe passt sich an.
-  - Schlankere PDF-Klassenbibliothek: nicht benutzte Schriftdateien (alte php_*.afm-Zwischenspeicher, TrueType-Schriften) entfernt, der Ordner fonts schrumpft von 5,2 MB auf 0,7 MB. Die Schriftauswahl im Admin zeigt nur noch die 14 Standardschriften.
+  - Die PDF-Klassenbibliothek (R&OS pdf-php, addon/classlib/classes/pdf) gehört nicht mehr zum Paket, sie wird ab LMO 4.2.0 mit dem LMO ausgeliefert. Das Addon funktioniert deshalb erst ab LMO 4.2.0. Die Schriftauswahl im Admin zeigt nur noch die 14 Standardschriften.
   - Admin: Hilfelink auf die neue Hilfeseite, Spaltenbreiten des Teamplans nur noch beim klassischen Design, Hilfetext der Icongröße präzisiert.
   - Keine Einträge "Page Building" mehr im error_log; lmo.png ohne Interlacing gespeichert (die PDF-Klasse unterstützt kein Interlacing).
   - Links auf die neue Projektseite https://www.liga-manager-online.org/lmo/ umgestellt.
@@ -114,10 +114,9 @@ R&OS PHP PDF Class
 Die R&OS Pdf-Klasse wird verwendet um PDF-Dokumente mit PHP zu erzeugen. Dabei werden keine zusätzlichen Module oder Erweiterungen installiert.
 Die R&OS PDF-Klasse kommt mit einer Basisklasse namens "Cpdf.php". Zusätzlich noch mit einer Hilfs-Klasse "Cezpdf.php", um Tabellen zu generieren,
 Hintergründe hinzuzufügen und Paging zu bieten.
-Ich habe die aktuellste stabile Version in diesen Download integriert.
+Die aktuellste stabile Version (0.12.67) wird ab LMO 4.2.0 mit dem LMO ausgeliefert und ist nicht mehr Teil dieses Downloads.
 Die im CSV_LMO enthaltene PDF-Klasse ist schon ein sehr alter Vorläufer, mit der Versionsnummer: 0.0.9.
 Die neue Version unterstützt nun auch UTF-8. Bzw.. es werden nicht UTF-8 kodierte Strings bei Bedarf automatisch in UTF-8 umgewandelt.
-Die neuen Dateien der Klasse überschreiben einige alte aus dem Download der CSV-Version des LMO's.
 
 Installation
 Das Paket entpacken und die Ordner addon, config, img und lang in das Hauptverzeichnis des LMO kopieren.
