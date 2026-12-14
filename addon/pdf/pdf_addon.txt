@@ -92,16 +92,23 @@ Im Adminmenü steht der Punkt "PDF-Design" (nur für den Voll-Admin). Alle Einst
   - Linien der Tabellen (Kontrollkästchen)
   - Beim klassischen Design zusätzlich Seitenleisten und Spaltenbreiten; beim modernen Design werden diese Felder ausgeblendet.
   - Die Schaltfläche "Standardwerte" setzt alles zurück. Über die Links zur Testausgabe lässt sich das Ergebnis mit einer Liga sofort ansehen (vorher speichern).
+  - Unter "PDF-Design" stehen zwei Hilfe-Links: die Hilfe des LMO (<c:alink:https://liga-manager-online.github.io/>liga-manager-online.github.io</c:alink>) und "Hilfe als PDF", diese Anleitung.
 #NP
 
 1<Changelog>
 
 3<4.0.0>
   12.12.2026
-  - PDF-Schaltflächen mit Symbol, Teamplan als moderne Tabelle, keine leeren Seiten im Ligaspielplan.
-  - Icon, Teamname und Zahlen stehen mittig in der Zeile; die Icongröße ist die Breite in Punkten.
-  - Links auf die neue Projektseite, kroatische Sprachdatei vollständig, kein error_log-Eintrag mehr durch lmo.png.
-  - PDF-Klassenbibliothek nicht mehr im Paket; sie kommt ab LMO 4.2.0 mit dem LMO (das Addon läuft erst ab LMO 4.2.0).
+  - Die Schaltflächen "Spieltag", "Ligaspielplan" und "Spielplan" als PDF im modernen Stil mit PDF-Symbol (img/pdf.svg, gemeinsam mit dem Addon Teamvergleich). Sie nutzen ein einfaches Formular statt eines Bootstrap-Modals und funktionieren dadurch auch ohne Bootstrap.
+  - Teamplan: eine Tabelle je Halbserie im modernen Design, Uhrzeit linksbündig, Ergebnis rechtsbündig.
+  - Ligaspielplan: keine leeren Seiten mehr, auch nicht mit Teamicons.
+  - Teamicons: Icon, Teamname, Datum, Uhrzeit, Ergebnis und Zahlen stehen mittig in der Zeilenhöhe (modernes und klassisches Design). Die Icongröße ist die Breite des Icons in Punkten, die Höhe passt sich an.
+  - Neue Anleitung als PDF: addon/pdf/pdf-hilfe.php erzeugt sie bei jedem Aufruf aus addon/pdf/pdf_addon.txt (Link "Hilfe als PDF" im Admin).
+  - Admin: Hilfelink auf die neue Hilfeseite, Spaltenbreiten des Teamplans nur noch beim klassischen Design, Hilfetext der Icongröße präzisiert.
+  - Die PDF-Klassenbibliothek (R&OS pdf-php) gehört nicht mehr zum Paket, sie wird ab LMO 4.2.0 mit dem LMO ausgeliefert. Das Addon läuft deshalb erst ab LMO 4.2.0. Die Schriftauswahl im Admin zeigt nur noch die 14 Standardschriften.
+  - Keine Einträge "Page Building" mehr im error_log; lmo.png ohne Interlacing gespeichert (die PDF-Klasse unterstützt kein Interlacing).
+  - Links auf die neue Projektseite umgestellt.
+  - Kroatische Sprachdatei vollständig, Fehler in der bosnischen Sprachdatei (zusammengezogene Zeilen) behoben.
 
 3<3.3.0>
   29.11.2026
