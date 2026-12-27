@@ -45,7 +45,8 @@ require_once(PATH_TO_ADDONDIR . '/pdf/lmo-pdfbutton.inc.php');
   */
 
 
-if ($einsavehtml==1) {
+// PDF-Schaltflächen: eigener Schalter einsavepdf (Admin > Optionen > Anzeigen/Darstellung); ältere LMO-Versionen ohne Schalter: wie die Druckansicht
+if (isset($einsavepdf) ? $einsavepdf==1 : $einsavehtml==1) {
   ob_start();
   if($lmtype==0 && $druck==1){
 ?>

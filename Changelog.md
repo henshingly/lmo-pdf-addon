@@ -2,6 +2,11 @@
 
 Änderungen am PDF-Addon-Paket (neueste Version zuerst). Zurück zur [README](README.md).
 
+## 4.0.1 – 27.12.2026
+
+- Die PDF-Schaltflächen (Spieltag, Ligaspielplan, Teamplan) haben einen eigenen Schalter: Admin > Optionen > Anzeigen/Darstellung > "PDF-Links" (erscheint nur, wenn das Addon installiert ist, benötigt LMO 4.2.0). Bisher verschwanden die PDF-Schaltflächen zusammen mit der "Druckansicht", wenn diese abgeschaltet wurde. Mit einem älteren LMO ohne den Schalter bleibt das alte Verhalten.
+- Die Versionsangabe in der composer.json (angezeigt unter Optionen > PHP-Anforderungen) stand noch auf 3.3.0 und ist jetzt aktuell.
+
 ## 4.0.0 – 12.12.2026
 
 - Die Schaltflächen "Spieltag", "Ligaspielplan" und "Spielplan" als PDF im modernen Stil mit PDF-Symbol (img/pdf.svg, gemeinsam mit dem Addon Teamvergleich).

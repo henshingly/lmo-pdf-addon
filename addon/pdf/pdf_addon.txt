@@ -55,6 +55,8 @@ Wird das Addon wieder entfernt, genügt es, den Ordner addon/pdf zu löschen. Di
 
 Neben dem Link "Aktuellen Spieltag drucken" erscheint die Schaltfläche "Spieltag als PDF-Dokument". Die Datei zeigt den gewählten Spieltag, die Tabelle und den folgenden Spieltag.
 
+Alle PDF-Schaltflächen lassen sich unter Optionen > Anzeigen/Darstellung mit "PDF-Links" ein- und ausschalten (unabhängig von der "Druckansicht", ab LMO 4.2.0).
+
 2<PDF Spielplan>
 
 Neben dem Link "Ligaspielplan drucken" erscheint die Schaltfläche "Ligaspielplan als PDF-Dokument". Die Datei enthält alle Spieltage der Liga.
@@ -96,6 +98,11 @@ Im Adminmenü steht der Punkt "PDF-Design" (nur für den Voll-Admin). Alle Einst
 #NP
 
 1<Changelog>
+
+3<4.0.1>
+  27.12.2026
+  - Die PDF-Schaltflächen haben einen eigenen Schalter "PDF-Links" unter Optionen > Anzeigen/Darstellung (nur mit installiertem Addon, ab LMO 4.2.0). Sie verschwinden nicht mehr zusammen mit der "Druckansicht".
+  - Die Versionsangabe in der composer.json ist aktuell.
 
 3<4.0.0>
   12.12.2026

@@ -39,6 +39,7 @@ Die PDF-Ausgaben
   - PDF Tabelle und Spieltag: Schaltfläche "Spieltag als PDF-Dokument" neben "Aktuellen Spieltag drucken" (pdf-tabelle.php)
   - PDF Spielplan: Schaltfläche "Ligaspielplan als PDF-Dokument" neben "Ligaspielplan drucken" (pdf-spielplan.php)
   - PDF Teamplan: Schaltfläche "Spielplan als PDF-Dokument" unter der Auswahl "Spielpläne" (pdf-teamplan.php)
+  - Ein- und Ausschalten: Optionen > Anzeigen/Darstellung > "PDF-Links" (ab LMO 4.2.0), unabhängig von der "Druckansicht"
 
 Direkter Aufruf, z. B. für die eigene Homepage:
   addon/pdf/pdf-tabelle.php?file=Liga.l98

@@ -44,7 +44,7 @@ require_once(PATH_TO_ADDONDIR . '/pdf/lmo-pdfbutton.inc.php');
   * DAS ENTFERNEN ODER DIE ÄNDERUNG DER COPYRIGHT-HINWEISE IST NICHT ERLAUBT!
   */
 
-if($lmtype==0 && $plan==1) {
+if($lmtype==0 && $plan==1 && (!isset($einsavepdf) || $einsavepdf==1)) {
 ?>
 <table width="100%" cellspacing="0" cellpadding="0" border="0">
   <tr>
