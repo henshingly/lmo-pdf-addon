@@ -96,7 +96,7 @@ class Creport extends Cezpdf {
 $project_url = "https://www.vest-sport.de/forum/viewtopic.php?f=11&t=40";
 $project_lmo_url ="https://www.liga-manager-online.org/lmo/";
 $pdf_class_url = "https://github.com/rospdf/";
-$project_version = "4.0.1";
+$project_version = function_exists('lmo_addon_version') ? lmo_addon_version('pdf', '4.0.1') : '4.0.1'; // Quelle: composer.json
 
 $pdf = new Creport('a4','portrait', 'none', null);
 $pdf->tempPath = PATH_TO_LMO.'/output';
