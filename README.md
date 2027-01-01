@@ -1,6 +1,10 @@
 [<img src="https://www.vest-sport.de/forum_files/addon_pdf.svg">](https://www.vest-sport.de/forum)
 # PDF-Addons
 
+[![GitHub release](https://img.shields.io/github/release/liga-manager-online/lmo_addon_pdf?include_prereleases=&sort=semver&color=blue)](https://github.com/liga-manager-online/lmo_addon_pdf/releases/)
+[![download-badge](https://img.shields.io/github/downloads/liga-manager-online/lmo_addon_pdf/total.svg?style=flat-square "Download status")](https://github.com/liga-manager-online/lmo_addon_pdf/releases/latest "Download status")
+[![Donate](https://img.shields.io/badge/-Buy%20me%20a%20coffee-brown.svg)](https://paypal.me/LMOforum)
+
 Dieses PDF Addon Paket enthält 3 PDF Addons verschiedener Autoren. Die <a target="_blank" href="https://github.com/rospdf/pdf-php/">R&OS PHP PDF-Klasse</a>, mit der die PDF-Dateien erzeugt werden, gehört nicht mehr zum Paket. Sie ist ab LMO 4.2.0 Bestandteil des LMO.
 
 1. <a target="_blank" href="https://liga-manager-online.github.io/#addon-pdf-schedule">PDF Spielplan von timme</a> enthält unter anderem die PDF Ausgabedateien pdf-spielplan.php und pdf-tabelle.php

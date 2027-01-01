@@ -41,7 +41,7 @@
 - Admin-Optionen: alle Werte werden vor dem Speichern geprüft (Zahlenbereiche, Farben 0,0 bis 1,0, Schalter 0/1, Schriftdatei, Texte ohne Zeilenumbrüche).
 - Die Einbettung der PDFs in den Ligaseiten kodiert die Parameter (rawurlencode); pdf-teamplan.php ist jetzt UTF-8.
 - R&OS Klasse 0.12.67 jetzt wieder im Originalzustand (bisher abweichende Dateien), nur die include-Pfade verwenden __DIR__.
-  Die Dateien sind identisch mit dem Addon Teamvergleich (https://github.com/henshingly/lmo-teamvergleich).
+  Die Dateien sind identisch mit dem Addon Teamvergleich (https://github.com/liga-manager-online/lmo_addon_teamvergleich).
 - PDF-Klasse und CezTableImage werden in addon/pdf/ini.php geladen, da sie im LMO-Kern (classlib/ini.php) nicht mehr eingebunden werden
   (Fehler "Class CezTableImage not found").
 - Fehler behoben: Die Schaltfläche für den Spieltag trug die Beschriftung des Ligaspielplans (jetzt "Spieltag als PDF-Dokument").
