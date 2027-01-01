@@ -26,7 +26,7 @@ Dieses Paket enthält die PDF-Ausgabe für den Liga Manager Online (LMO); die R&
 Die PDF-Ausgabe des Teamvergleichs liefert das Addon Teamvergleich mit:
 <c:alink:https://github.com/henshingly/lmo-teamvergleich>github.com/henshingly/lmo-teamvergleich</c:alink>
 
-Alle Einstellungen und Beschreibungen beziehen sich auf den <u>LMO ab Version 4.2.0</u> (lmo_php8, <c:alink:https://github.com/henshingly/lmo_php8>github.com/henshingly/lmo_php8</c:alink>). Das Addon läuft mit PHP 8.2 oder neuer; getestet mit PHP 8.3.
+Alle Einstellungen und Beschreibungen beziehen sich auf den <u>LMO ab Version 4.2.0</u> (lmo_php8, <c:alink:https://github.com/liga-manager-online/lmo_core>github.com/liga-manager-online/lmo_core</c:alink>). Das Addon läuft mit PHP 8.2 oder neuer; getestet mit PHP 8.3.
 
 
 2<Voraussetzungen>
