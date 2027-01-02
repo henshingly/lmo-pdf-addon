@@ -429,7 +429,7 @@ foreach ($pdfFields as $pdfKey=>$pdfField) {
   }
   $pdfValue=$pdfCurrent[$pdfKey] ?? $pdfField['default'];
   echo '            <tr class="'.($pdfField['mode'] === 'classic' ? 'pdfadm-classic' : '').'">'
-    .'<td class="pdfadm-label"><acronym title="'.htmlspecialchars(pdfAdmText($pdfField['help']), ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars(pdfAdmLabel($pdfField['label']), ENT_QUOTES, 'UTF-8').'</acronym></td>'
+    .'<td class="pdfadm-label"><abbr title="'.htmlspecialchars(pdfAdmText($pdfField['help']), ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars(pdfAdmLabel($pdfField['label']), ENT_QUOTES, 'UTF-8').'</abbr></td>'
     .'<td>'.pdfAdmInput($pdfKey, $pdfField, $pdfValue, $pdfColorValues).'</td></tr>'."\n";
 }
 echo "          </table>\n";
